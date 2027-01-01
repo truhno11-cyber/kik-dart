@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kokkedal Dartklub - Klubportal &amp; Træning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dart: {
+              green: '#15803d',
+              greenLight: '#22c55e',
+              red: '#b91c1c',
+              redLight: '#ef4444'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Fjern browserens op/ned-pile i talfelter */
+    input.no-spinner::-webkit-outer-spin-button,
+    input.no-spinner::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input.no-spinner {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex">
+
+  <!-- TOAST BESKED -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden bg-zinc-900 border border-dart-greenLight text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-bold"></div>
+
+  <!-- 180 FYRVÆRKERI OVERLAY -->
+  <canvas id="fireworks-canvas" class="hidden fixed inset-0 z-[110] pointer-events-none"></canvas>
+  <div id="banner-180" class="hidden fixed inset-0 z-[115] pointer-events-none flex items-center justify-center">
+    <div class="text-center animate-bounce">
+      <div class="text-7xl sm:text-9xl font-black text-amber-400 drop-shadow-[0_0_35px_rgba(251,191,36,0.9)] tracking-tight">180!</div>
+      <div class="text-xl sm:text-2xl font-black text-white drop-shadow-lg mt-2">🔥 FANTASTISK KAST! 🔥</div>
+    </div>
+  </div>
+
+  <!-- 12-15 DART BLINKE-OVERLAY -->
+  <div id="flash-12-15" class="hidden fixed inset-0 z-[118] pointer-events-none flex items-center justify-center transition-colors duration-75">
+    <div class="text-center px-6 py-4 rounded-3xl bg-black/50 backdrop-blur-sm border-4 border-white shadow-2xl animate-bounce">
+      <div id="flash-12-15-title" class="text-6xl sm:text-8xl font-black text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.9)] tracking-tight">12 DART!</div>
+      <div class="text-xl sm:text-2xl font-black text-amber-300 mt-2">⚡ VILDT SÆT VUNDET! ⚡</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 bg-zinc-900 border-r border-zinc-800 flex-col hidden md:flex">
+    <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="sidebar-logo" class="w-10 h-10 shrink-0"></div>
+        <div>
+          <div class="font-black text-white tracking-tight leading-none">Kokkedal Dartklub</div>
+          <div class="text-[11px] text-zinc-400 font-semibold mt-1">Klubportal &amp; Træning</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="md:hidden text-zinc-400 hover:text-white font-bold px-2 py-1">✕</button>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1 text-sm font-bold">
+      <button onclick="showTab('overview')" id="nav-overview" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-dart-green/20 text-dart-greenLight border border-dart-green/30 transition-all">🏠 Overblik</button>
+      <button onclick="showTab('profile')" id="nav-profile" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">👤 Min side</button>
+      <button onclick="showTab('members')" id="nav-members" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">👥 Medlemmer</button>
+      <button onclick="showTab('calendar')" id="nav-calendar" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">📅 Kalender</button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] uppercase tracking-wider text-zinc-500 font-black">Spil (Kræver login)</div>
+      <button onclick="showTab('training')" id="nav-training" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">🎯 Træningscenter</button>
+      <button onclick="showTab('m501')" id="nav-m501" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">🎯 501 Live</button>
+      <button onclick="showTab('cup')" id="nav-cup" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">🏆 Cup &amp; Liga</button>
+      <button onclick="showTab('stats')" id="nav-stats" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all">📊 Statistikcenter</button>
+    </nav>
+
+    <div class="p-3 border-t border-zinc-800 space-y-2">
+      <div id="sidebar-user" class="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-400">Ikke logget ind</div>
+      <button onclick="resetLocalData()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-red-300 transition-all">Nulstil lokale data</button>
+    </div>
+  </aside>
+
+  <!-- HOVEDINDHOLD -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- TOPBAR MED SYNLIGE APP-KNAPPER -->
+    <header class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-zinc-800 px-4 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="toggleSidebar()" class="md:hidden px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-bold">☰</button>
+          <div id="top-logo" class="w-8 h-8 md:hidden"></div>
+          <span class="font-black text-white text-sm sm:text-base">Kokkedal Dartklub</span>
+        </div>
+        <div id="top-user-area" class="flex items-center gap-2">
+          <button onclick="showTab('overview')" class="px-3 py-1.5 rounded-xl bg-dart-green text-white text-xs font-black">Log ind</button>
+        </div>
+      </div>
+
+      <!-- SYNLIGE APP-KNAPPER PÅ ALLE SKÆRME -->
+      <nav id="app-nav-bar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 pt-2 border-t border-zinc-800/80 text-xs font-bold">
+        <button onclick="showTab('overview')" id="top-nav-overview" class="px-2.5 py-2 rounded-xl bg-dart-green text-white border border-dart-greenLight/40 text-center transition-all">🏠 Overblik</button>
+        <button onclick="showTab('profile')" id="top-nav-profile" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">👤 Min side</button>
+        <button onclick="showTab('members')" id="top-nav-members" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">👥 Medlemmer</button>
+        <button onclick="showTab('calendar')" id="top-nav-calendar" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">📅 Kalender</button>
+        <button onclick="showTab('training')" id="top-nav-training" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center truncate transition-all">🎯 Træningscenter</button>
+        <button onclick="showTab('m501')" id="top-nav-m501" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">🎯 501 Live</button>
+        <button onclick="showTab('cup')" id="top-nav-cup" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">🏆 Cup &amp; Liga</button>
+        <button onclick="showTab('stats')" id="top-nav-stats" class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all">📊 Statistik</button>
+      </nav>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- TAB: OVERBLIK -->
+      <section id="tab-overview" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- VELKOMST -->
+          <div class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="hero-logo" class="w-16 h-16 shrink-0"></div>
+              <div>
+                <h1 id="overview-hero-title" class="text-2xl sm:text-3xl font-black text-white">Velkommen til Kokkedal Dartklub</h1>
+                <p class="text-sm text-zinc-400 mt-1">Personlig medlemsside, træningscenter, kalender og Cup &amp; 501.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-2">
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+                <div id="stat-members" class="text-2xl font-black text-white">24</div>
+                <div class="text-[11px] text-zinc-400 font-semibold">Medlemmer</div>
+              </div>
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+                <div id="stat-events" class="text-2xl font-black text-dart-greenLight">1</div>
+                <div class="text-[11px] text-zinc-400 font-semibold">Kommende events</div>
+              </div>
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+                <div id="stat-signups" class="text-2xl font-black text-amber-400">0</div>
+                <div class="text-[11px] text-zinc-400 font-semibold">Tilmeldinger</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="showTab('training')" class="flex-1 min-w-[180px] py-3 px-4 rounded-xl bg-dart-green hover:bg-green-600 text-white font-black text-sm shadow-lg shadow-dart-green/20 transition-all">🎯 Åbn Træningscenter</button>
+              <button onclick="showTab('m501')" class="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-black text-sm transition-all">🎯 501 Live</button>
+              <button onclick="showTab('cup')" class="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-black text-sm transition-all">🏆 Cup &amp; Liga</button>
+            </div>
+          </div>
+
+          <!-- LOGIN BOKS -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+            <form id="login-form" onsubmit="event.preventDefault(); loginMember();" class="space-y-3">
+              <h2 class="text-lg font-black text-white">🔐 Log ind</h2>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400" for="portal-member-select">Vælg medlem</label>
+                <select id="portal-member-select" onchange="clearLoginError()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white"></select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400" for="portal-password">Adgangskode</label>
+                <input id="portal-password" type="password" oninput="clearLoginError()" placeholder="Indtast din adgangskode" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
+              </div>
+              <div id="login-error" class="hidden text-xs font-bold text-red-400 bg-red-950/60 border border-red-900/80 rounded-xl px-3 py-2"></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-dart-green hover:bg-green-600 text-white font-black text-sm transition-all">Log ind</button>
+              <button type="button" onclick="resetSelectedPassword()" class="w-full text-xs text-zinc-400 hover:text-white underline pt-1">Glemt kode? Nulstil adgangskode</button>
+            </form>
+
+            <div id="logged-in-box" class="hidden space-y-3">
+              <div class="flex items-center gap-3">
+                <div id="login-avatar" class="w-12 h-12 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-black text-lg text-white shrink-0"></div>
+                <div class="min-w-0">
+                  <div class="text-xs text-zinc-400">Logget ind som</div>
+                  <div id="login-name" class="text-lg font-black text-white truncate"></div>
+                  <div id="login-nickname" class="text-xs text-amber-400 font-bold truncate"></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="showTab('profile')" class="w-full py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-sm font-black transition-all">Åbn Min side</button>
+                <button onclick="showTab('training')" class="w-full py-2 rounded-xl bg-dart-green/20 border border-dart-green/50 hover:bg-dart-green/30 text-dart-greenLight text-sm font-black transition-all">🎯 Åbn Træningscenter</button>
+                <button onclick="goToChangePassword()" class="w-full py-2 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-zinc-200 text-xs font-bold transition-all">🔐 Ændr adgangskode</button>
+                <button onclick="logoutMember()" class="w-full py-2 rounded-xl bg-red-950/60 border border-red-900 hover:bg-red-900/60 text-red-200 text-xs font-bold transition-all">Log ud</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEDLEMSKORT PÅ FORSIDE VED LOGIN -->
+        <div id="overview-member-card" class="hidden bg-zinc-900 border border-dart-green/40 rounded-2xl p-6 space-y-5 shadow-xl shadow-dart-green/5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <div id="ov-member-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-800 border-2 border-dart-greenLight overflow-hidden flex items-center justify-center text-2xl font-black text-white shrink-0"></div>
+              <div class="min-w-0 space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dart-green/20 border border-dart-green/40 text-[11px] font-black text-dart-greenLight">
+                  ● Aktivt medlem • Logget ind
+                </div>
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <h2 id="ov-member-name" class="text-xl sm:text-2xl font-black text-white truncate"></h2>
+                  <span id="ov-member-nickname" class="text-sm font-bold text-amber-400 truncate"></span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="showTab('profile')" class="px-3.5 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">👤 Min side</button>
+              <button onclick="goToChangePassword()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition-all">🔐 Skift kode</button>
+              <button onclick="logoutMember()" class="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-900 text-red-200 text-xs font-bold transition-all">Log ud</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-zinc-800">
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+              <div id="ov-stat-avg" class="text-xl font-black text-white">-</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-0.5">Højeste snit</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+              <div id="ov-stat-goals" class="text-xl font-black text-amber-400">-</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-0.5">Mål (snit / 180)</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+              <div id="ov-stat-signups" class="text-xl font-black text-dart-greenLight">0</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-0.5">Tilmeldte dage</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center">
+              <div id="ov-stat-wins" class="text-xl font-black text-white">0</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-0.5">Sejre i Klub-Liga</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORTALKORT -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <button onclick="showTab('calendar')" class="text-left bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-5 space-y-2 transition-all">
+            <div class="text-2xl">📅</div>
+            <div class="font-black text-white">Kalender</div>
+            <div class="text-xs text-zinc-400">Se mandag/onsdag-træninger, events og tilmeld dig i fuld skærm.</div>
+          </button>
+          <button onclick="showTab('training')" class="text-left bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-5 space-y-2 transition-all">
+            <div class="text-2xl">🎯</div>
+            <div class="font-black text-white">Træningscenter</div>
+            <div class="text-xs text-zinc-400">131 (12 dart), 121 (9 dart), 100 Dart, Bob's 27 og Double Lock samlet ét sted.</div>
+          </button>
+          <button onclick="showTab('members')" class="text-left bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-5 space-y-2 transition-all">
+            <div class="text-2xl">👥</div>
+            <div class="font-black text-white">Medlemmer</div>
+            <div class="text-xs text-zinc-400">Se alle 24 klubmedlemmer, nicknames, snitrekorder og walk-on sange.</div>
+          </button>
+          <button onclick="showTab('m501')" class="text-left bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-5 space-y-2 transition-all">
+            <div class="text-2xl">🎯</div>
+            <div class="font-black text-white">501 Live</div>
+            <div class="text-xs text-zinc-400">501-scoretavle til Single &amp; Double med snit, hurtigpoint og 180-fyrværkeri.</div>
+          </button>
+          <button onclick="showTab('cup')" class="text-left bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-5 space-y-2 transition-all">
+            <div class="text-2xl">🏆</div>
+            <div class="font-black text-white">Cup &amp; Liga</div>
+            <div class="text-xs text-zinc-400">Klub-Liga, kamphistorik og Cuptræ for 6–22 spillere.</div>
+          </button>
+        </div>
+
+        <!-- SAMLET HIGHSCORE-OVERSIGT FOR ALLE SPIL -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-black text-white">🏆 Highscores — Alle spil</h2>
+              <p class="text-xs text-zinc-400">Klubrekorder med spillernavn på tværs af alle træningsspil og 501 Live.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button onclick="showTab('g131')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">🎯 131 (12 dart)</div>
+              <div id="hs-ov-g131-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-g131-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+            <button onclick="showTab('g121')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">🔟 121 (9 dart)</div>
+              <div id="hs-ov-g121-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-g121-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+            <button onclick="showTab('g100')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">💯 100 Dart</div>
+              <div id="hs-ov-g100-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-g100-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+            <button onclick="showTab('bobs')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">🔥 Bob's 27</div>
+              <div id="hs-ov-bobs-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-bobs-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+            <button onclick="showTab('dlock')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">🔒 Double Lock</div>
+              <div id="hs-ov-dlock-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-dlock-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+            <button onclick="showTab('m501')" class="text-left bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800 rounded-xl p-3.5 space-y-1 transition-all">
+              <div class="text-[11px] font-black uppercase tracking-wider text-zinc-400">🏆 501 Live</div>
+              <div id="hs-ov-m501-score" class="text-base font-black text-amber-400">Ingen rekord</div>
+              <div id="hs-ov-m501-player" class="text-xs text-zinc-300 truncate">-</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MIN SIDE (PERSONLIG SIDE) -->
+      <section id="tab-profile" class="hidden space-y-6">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+            <div class="flex items-center gap-4">
+              <div id="mp-avatar" class="w-20 h-20 rounded-full bg-zinc-800 border-2 border-dart-greenLight overflow-hidden flex items-center justify-center text-2xl font-black text-white shrink-0"></div>
+              <div class="space-y-1">
+                <h2 id="mp-name" class="text-2xl font-black text-white">Medlem</h2>
+                <p id="mp-nickname-badge" class="text-sm font-bold text-amber-400"></p>
+                <div id="mp-header-walkon" class="pt-0.5"></div>
+                <p id="mp-meta" class="text-xs text-zinc-400">Aktivt medlem • Kontingent: Betalt</p>
+                <div class="flex flex-wrap gap-2 pt-2">
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-dart-green hover:bg-green-600 text-xs font-bold text-white transition-all">
+                    📷 Upload billede
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadProfileImage(event)" />
+                  </label>
+                  <button onclick="removeProfileImage()" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-xs font-bold text-zinc-300 transition-all">Fjern billede</button>
+                </div>
+              </div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-center">
+              <div id="mp-signups" class="text-2xl font-black text-dart-greenLight">0</div>
+              <div class="text-[11px] text-zinc-400 font-semibold">Tilmeldte dage/kampe</div>
+              <button onclick="showTab('calendar')" class="mt-2 text-[11px] font-bold text-dart-greenLight underline">Åbn kalender</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- MIN WALK-ON SANG & LINK -->
+            <div id="mp-walkon-section" class="bg-zinc-950 border border-amber-500/30 rounded-2xl p-5 space-y-3 md:col-span-2">
+              <div>
+                <h3 class="font-black text-white">🎵 Min Walk-on sang &amp; link</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Gem dit nickname, din walk-on sang og et direkte link til YouTube eller Spotify.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="text-[11px] text-zinc-400 font-bold" for="mp-nickname">Nickname</label>
+                  <input id="mp-nickname" type="text" placeholder="F.eks. The Power" class="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400 font-bold" for="mp-walkon">Walk-on sang (titel)</label>
+                  <input id="mp-walkon" type="text" placeholder="F.eks. Sweet Caroline" class="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400 font-bold" for="mp-walkon-url">Walk-on link (Spotify / YouTube)</label>
+                  <input id="mp-walkon-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button onclick="saveNicknameAndWalkon()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">Gem Walk-on &amp; nickname</button>
+                <button onclick="testWalkonLink()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-black transition-all">▶ Afspil walk-on</button>
+                <button onclick="clearWalkon()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold transition-all">Ryd walk-on</button>
+              </div>
+              <div id="mp-walkon-preview" class="text-xs text-zinc-400 pt-1"></div>
+            </div>
+
+            <!-- HØJESTE SNIT -->
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <h3 class="font-black text-white">📈 Højeste snit (kamp)</h3>
+              <div class="flex gap-2">
+                <input id="mp-best-avg" type="number" step="0.01" min="0" max="180" placeholder="F.eks. 68.45" class="no-spinner flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                <button onclick="saveBestAvg()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">Gem</button>
+              </div>
+              <p id="mp-best-avg-display" class="text-xs text-zinc-400">Ingen rekord gemt endnu.</p>
+            </div>
+
+            <!-- TRÆNINGSMÅL -->
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <h3 class="font-black text-white">🎯 Mine træningsmål</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] text-zinc-400 font-bold" for="mp-goal-avg">Mål: Gennemsnit</label>
+                  <input id="mp-goal-avg" type="number" step="0.01" min="0" max="180" placeholder="60.00" class="no-spinner w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400 font-bold" for="mp-goal-180">Mål: Antal 180'ere</label>
+                  <input id="mp-goal-180" type="number" min="0" placeholder="5" class="no-spinner w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+              </div>
+              <button onclick="saveGoals()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">Gem træningsmål</button>
+              <p id="mp-goals-display" class="text-xs text-zinc-400"></p>
+            </div>
+
+            <!-- PERSONLIGE NOTER -->
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <h3 class="font-black text-white">📝 Personlige noter</h3>
+              <textarea id="mp-notes" rows="4" placeholder="F.eks. Øv double 16, fokuser på roligt slip..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm text-white"></textarea>
+              <button onclick="saveNotes()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">Gem noter</button>
+            </div>
+
+            <!-- ADGANGSKODE -->
+            <div id="mp-password-section" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <h3 class="font-black text-white">🔐 Ændr adgangskode</h3>
+              <div class="space-y-2">
+                <div class="relative">
+                  <input id="mp-new-password" type="password" placeholder="Ny adgangskode" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 pr-14 text-sm text-white" />
+                  <button type="button" onclick="togglePasswordVisibility('mp-new-password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-zinc-400 hover:text-white px-2 py-1">Vis</button>
+                </div>
+                <div class="relative">
+                  <input id="mp-confirm-password" type="password" placeholder="Bekræft ny adgangskode" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 pr-14 text-sm text-white" />
+                  <button type="button" onclick="togglePasswordVisibility('mp-confirm-password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-zinc-400 hover:text-white px-2 py-1">Vis</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="savePassword()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">Gem ny kode</button>
+                <button onclick="resetMyPassword()" class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-zinc-300 text-xs font-bold transition-all">Nulstil til 1234</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MEDLEMMER -->
+      <section id="tab-members" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-black text-white">👥 Medlemmer (<span id="members-count">24</span>)</h2>
+        </div>
+        <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: KALENDER (FULDSKÆRM) -->
+      <section id="tab-calendar" class="hidden fixed inset-0 z-50 bg-zinc-950 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-6xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <div class="flex items-center gap-3">
+              <h2 class="text-xl sm:text-2xl font-black text-white">📅 Kalender</h2>
+              <div class="flex items-center gap-2">
+                <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold hover:bg-zinc-800">‹</button>
+                <span id="cal-month-label" class="font-bold text-white min-w-[140px] text-center"></span>
+                <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-bold hover:bg-zinc-800">›</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openEventModal()" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black">＋ Opret event</button>
+              <button onclick="closeCalendarFullscreen()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-black">✕ Luk</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-black text-zinc-400">
+            <div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TRÆNINGSCENTER (SAMLEDE TRÆNINGSSPIL) -->
+      <section id="tab-training" class="hidden space-y-5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-black text-white">🎯 Træningscenter</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Alle træningsspil samlet ét sted — vælg spil herunder.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="showTrainingGame('g131')" id="tc-btn-g131" class="px-3.5 py-2 rounded-xl text-xs font-black bg-dart-green text-white transition-all">🎯 131 (12 dart)</button>
+              <button onclick="showTrainingGame('g121')" id="tc-btn-g121" class="px-3.5 py-2 rounded-xl text-xs font-black bg-zinc-950 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 transition-all">🔟 121 (9 dart)</button>
+              <button onclick="showTrainingGame('g100')" id="tc-btn-g100" class="px-3.5 py-2 rounded-xl text-xs font-black bg-zinc-950 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 transition-all">💯 100 Dart</button>
+              <button onclick="showTrainingGame('bobs')" id="tc-btn-bobs" class="px-3.5 py-2 rounded-xl text-xs font-black bg-zinc-950 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 transition-all">🔥 Bob's 27</button>
+              <button onclick="showTrainingGame('dlock')" id="tc-btn-dlock" class="px-3.5 py-2 rounded-xl text-xs font-black bg-zinc-950 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 transition-all">🔒 Double Lock</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPIL: 131 (12 DART) -->
+        <div id="tc-panel-g131" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+            <div>
+              <h3 class="text-xl font-black text-white">🎯 131 (12 dart)</h3>
+              <p class="text-xs text-zinc-400 mt-1">Luk på maks. 12 pile: <b>+8 + 1 pr. resterende pil</b>. Misses lukning: <b>−8</b>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-xs font-bold text-amber-400 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-1.5">
+                🏆 Highscore: <span id="g131-best" class="text-white font-black">Ingen rekord</span>
+              </div>
+              <div class="flex items-center gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                <button onclick="set131Mode('coop')" id="btn-131-coop" class="px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all">2 spillere (sammen)</button>
+                <button onclick="set131Mode('double')" id="btn-131-double" class="px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all">Double (4 spillere)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SPILLERVALG -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-dart-greenLight uppercase tracking-wider">Hold A (2 spillere sammen)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="g131-a1" onchange="render131UI()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+                <select id="g131-a2" onchange="render131UI()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+              </div>
+            </div>
+            <div id="g131-team-b-select" class="hidden bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-amber-400 uppercase tracking-wider">Hold B (2 spillere sammen)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="g131-b1" onchange="render131UI()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+                <select id="g131-b2" onchange="render131UI()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCOREKORT -->
+          <div id="g131-cards-grid" class="grid grid-cols-1 gap-4">
+            <div id="g131-card-a" onclick="select131Turn('a')" class="cursor-pointer bg-zinc-950 border-2 border-dart-greenLight rounded-2xl p-6 text-center space-y-2 transition-all">
+              <div id="g131-name-a" class="text-sm font-black text-white truncate">Hold A</div>
+              <div class="text-xs text-zinc-400">Startmål: <span id="g131-target-a" class="font-black text-dart-greenLight">131</span></div>
+              <div id="g131-score-a" class="text-6xl font-black text-white">131</div>
+              <div class="text-xs text-zinc-400">
+                Pile brugt: <span id="g131-darts-a" class="font-bold text-white">0</span> / 12 • Tilbage: <span id="g131-left-a" class="font-bold text-amber-400">12</span>
+              </div>
+            </div>
+            <div id="g131-card-b" onclick="select131Turn('b')" class="hidden cursor-pointer bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all">
+              <div id="g131-name-b" class="text-sm font-black text-white truncate">Hold B</div>
+              <div class="text-xs text-zinc-400">Startmål: <span id="g131-target-b" class="font-black text-amber-400">131</span></div>
+              <div id="g131-score-b" class="text-6xl font-black text-white">131</div>
+              <div class="text-xs text-zinc-400">
+                Pile brugt: <span id="g131-darts-b" class="font-bold text-white">0</span> / 12 • Tilbage: <span id="g131-left-b" class="font-bold text-amber-400">12</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCORE-INDTASTNING -->
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 text-center space-y-3">
+            <div class="text-xs font-bold text-zinc-400">
+              Aktiv tur: <span id="g131-turn-label" class="text-dart-greenLight font-black">Hold A</span>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-2">
+              <input id="g131-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Skriv score (0-180)" class="no-spinner w-48 bg-zinc-900 border border-zinc-700 focus:border-dart-greenLight focus:outline-none rounded-xl px-4 py-3 text-center text-xl text-white font-black" />
+              <button onclick="submit131()" class="px-5 py-3 rounded-xl bg-dart-green hover:bg-green-600 text-white font-black text-sm">Registrer score</button>
+              <button onclick="miss131()" class="px-4 py-3 rounded-xl bg-red-950/70 border border-red-900 hover:bg-red-900/70 text-red-200 font-bold text-sm">Missede (−8)</button>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-2 pt-2 border-t border-zinc-800/80">
+              <span class="text-[11px] font-bold text-zinc-400">🎯 Lukket på antal pile (sidste runde):</span>
+              <button onclick="checkout131(1)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Lukket (1 pil)</button>
+              <button onclick="checkout131(2)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Lukket (2 pile)</button>
+              <button onclick="checkout131(3)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Lukket (3 pile)</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button onclick="reset131(false)" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs">Nulstil runde</button>
+              <button onclick="reset131(true)" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-zinc-300 font-bold text-xs">Start forfra (131)</button>
+            </div>
+            <div class="text-[11px] text-zinc-500">Skriv tallet direkte og tryk <b>Enter</b>, eller klik på <b>Lukket (1 / 2 / 3 pile)</b> for præcis beregning af bonus (+8 + resterende pile).</div>
+          </div>
+        </div>
+
+        <!-- SPIL: 121 (9 DART) -->
+        <div id="tc-panel-g121" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-black text-white">🔟 121 (9 dart)</h3>
+            <div class="text-xs font-bold text-amber-400 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-1.5">
+              🏆 Highscore: <span id="g121-best" class="text-white font-black">Ingen rekord</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Spiller</label>
+              <select id="g121-player" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Startmål (auto +1 ved luk)</label>
+              <div class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-black text-dart-greenLight" id="g121-target">121</div>
+            </div>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-3">
+            <div class="text-xs uppercase text-zinc-400 font-bold">Rest tilbage</div>
+            <div id="g121-score" class="text-6xl font-black text-white">121</div>
+            <div class="text-xs text-zinc-400">Pile brugt: <span id="g121-darts" class="font-bold text-white">0</span> / 9</div>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <input id="g121-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Skriv score (0-180)" class="no-spinner w-44 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-center text-white font-bold" />
+              <button onclick="submit121()" class="px-5 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white font-black text-sm">Registrer</button>
+              <button onclick="checkout121()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm">Lukket! (+1)</button>
+              <button onclick="reset121(false)" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-sm">Prøv igen</button>
+              <button onclick="reset121(true)" class="px-4 py-2 rounded-xl bg-red-950/60 border border-red-900 text-red-200 font-bold text-sm">Start fra 121</button>
+            </div>
+            <div class="text-[11px] text-zinc-500">Tip: Tryk <b>Enter</b> for at registrere score.</div>
+          </div>
+        </div>
+
+        <!-- SPIL: 100 DART -->
+        <div id="tc-panel-g100" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-black text-white">💯 100 Dart</h3>
+            <div class="text-xs font-bold text-amber-400 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-1.5">
+              🏆 Highscore: <span id="g100-best" class="text-white font-black">Ingen rekord</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Spiller</label>
+              <select id="g100-player" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Spiller 2 (valgfri)</label>
+              <select id="g100-player2" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Målfelt</label>
+              <select id="g100-target" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase">Pile kastet</div>
+                <div id="g100-darts" class="text-3xl font-black text-white mt-1">0</div>
+                <div class="text-[10px] text-zinc-500">af 100</div>
+              </div>
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase">Point i alt</div>
+                <div id="g100-score" class="text-3xl font-black text-dart-greenLight mt-1">0</div>
+              </div>
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase">Træffere</div>
+                <div id="g100-hits" class="text-3xl font-black text-amber-400 mt-1">0</div>
+              </div>
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase">Fordeling</div>
+                <div id="g100-breakdown" class="text-sm font-black text-zinc-200 mt-2.5">0S • 0D • 0T</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button onclick="add100Hit('miss')" class="px-4 py-2.5 rounded-xl bg-red-900 hover:bg-red-800 text-white font-bold text-sm">Mis (0 pt)</button>
+              <button onclick="add100Hit('single')" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm">Single (1 pt)</button>
+              <button onclick="add100Hit('double')" class="px-4 py-2.5 rounded-xl bg-dart-green hover:bg-green-600 text-white font-bold text-sm">Double (2 pt)</button>
+              <button onclick="add100Hit('treble')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm">Treble (3 pt)</button>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-zinc-800/80">
+              <button onclick="save100Result()" class="px-5 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white font-black text-sm">Gem resultat</button>
+              <button onclick="reset100()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm">Nulstil</button>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+            <h4 class="font-black text-white text-sm">📊 Seneste 100 Dart-runder</h4>
+            <div id="g100-history" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- SPIL: BOB'S 27 -->
+        <div id="tc-panel-bobs" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-black text-white">🔥 Bob's 27</h3>
+            <div class="text-xs font-bold text-amber-400 bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-1.5">
+              🏆 Highscore: <span id="bobs-best" class="text-white font-black">Ingen rekord</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Spiller 1</label>
+              <select id="bobs-player" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 font-bold">Spiller 2</label>
+              <select id="bobs-player2" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-3">
+            <div class="text-xs text-zinc-400 font-bold">Aktiv double: <span id="bobs-double" class="text-amber-400 font-black">D1</span></div>
+            <div id="bobs-score" class="text-6xl font-black text-white">27</div>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button onclick="hitBobs(0)" class="px-4 py-2 rounded-xl bg-red-900 hover:bg-red-800 text-white font-bold">0 (Mis)</button>
+              <button onclick="hitBobs(1)" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white font-bold">1 træffer</button>
+              <button onclick="hitBobs(2)" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white font-bold">2 træffere</button>
+              <button onclick="hitBobs(3)" class="px-4 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white font-bold">3 træffere</button>
+              <button onclick="resetBobs()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold">Nulstil</button>
+            </div>
+            <div class="text-[11px] text-zinc-500">Tip: Brug tasterne <b>0</b>, <b>1</b>, <b>2</b>, <b>3</b> (eller <b>Enter</b> for 0) til hurtig registrering.</div>
+          </div>
+          <div id="dlock-board" class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center text-xs font-black"></div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+            <h4 class="font-black text-white text-sm">📊 Seneste Double Lock-runder</h4>
+            <div id="dlock-history" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: 501 LIVE (SEPARAT ENHED) -->
+      <section id="tab-m501" class="hidden space-y-6">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+            <div>
+              <h2 class="text-2xl font-black text-white">🎯 501 Live</h2>
+              <p class="text-xs text-zinc-400 mt-1">Spil 501 (Single eller Double) med snitberegning, hurtigpoint og 180-fyrværkeri.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                <button onclick="set501Mode('single')" id="btn-501-single" class="px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all">1 vs 1 (Single)</button>
+                <button onclick="set501Mode('double')" id="btn-501-double" class="px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all">2 vs 2 (Double)</button>
+              </div>
+              <button onclick="showTab('cup')" class="px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-200 transition-all">🏆 Gå til Cup &amp; Liga</button>
+            </div>
+          </div>
+
+          <!-- 501 HIGHSCORES -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-400">⚡ Bedste 501-sæt:</span>
+              <span id="m501-best-darts" class="font-black text-white truncate">Ingen rekord</span>
+            </div>
+            <div class="bg-zinc-950 border border-amber-500/30 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-400">📈 Højeste 501-snit:</span>
+              <span id="m501-best-avg" class="font-black text-white truncate">Ingen rekord</span>
+            </div>
+          </div>
+
+          <!-- OPSÆTNING AF HOLD/SPILLERE -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-dart-greenLight uppercase tracking-wider">Hold A / Spiller 1</div>
+              <select id="m501-a1" onchange="render501Names()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <select id="m501-a2" onchange="render501Names()" class="hidden w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-amber-400 uppercase tracking-wider">Hold B / Spiller 2</div>
+              <select id="m501-b1" onchange="render501Names()" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <select id="m501-b2" onchange="render501Names()" class="hidden w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+
+          <!-- SCORETAVLE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="m501-card-a" class="bg-zinc-950 border-2 border-dart-greenLight rounded-2xl p-6 text-center space-y-2 transition-all">
+              <div id="m501-name-a" class="text-sm font-black text-white truncate">Hold A</div>
+              <div id="m501-meta-a" class="min-h-[22px] flex flex-wrap items-center justify-center gap-2 text-xs"></div>
+              <div id="m501-score-a" class="text-6xl font-black text-white">501</div>
+              <div class="text-xs text-zinc-400">
+                Snit: <span id="m501-avg-a" class="font-bold text-dart-greenLight">0.00</span> • Pile: <span id="m501-darts-a" class="font-bold text-white">0</span>
+              </div>
+              <div class="text-xs text-zinc-400 pt-1 border-t border-zinc-800/80">
+                Lukke-%: <span id="m501-co-pct-a" class="font-black text-white">0%</span>
+                <span class="text-[11px] text-zinc-500">(<span id="m501-co-stat-a">0/0</span>)</span>
+              </div>
+            </div>
+            <div id="m501-card-b" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all">
+              <div id="m501-name-b" class="text-sm font-black text-white truncate">Hold B</div>
+              <div id="m501-meta-b" class="min-h-[22px] flex flex-wrap items-center justify-center gap-2 text-xs"></div>
+              <div id="m501-score-b" class="text-6xl font-black text-white">501</div>
+              <div class="text-xs text-zinc-400">
+                Snit: <span id="m501-avg-b" class="font-bold text-amber-400">0.00</span> • Pile: <span id="m501-darts-b" class="font-bold text-white">0</span>
+              </div>
+              <div class="text-xs text-zinc-400 pt-1 border-t border-zinc-800/80">
+                Lukke-%: <span id="m501-co-pct-b" class="font-black text-white">0%</span>
+                <span class="text-[11px] text-zinc-500">(<span id="m501-co-stat-b">0/0</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- INDTASTNING & HURTIGPOINT -->
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <input id="m501-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Score (0-180)" class="no-spinner w-40 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-center text-white font-black" />
+              <input id="m501-missed-doubles" type="number" min="0" max="99" placeholder="Brændte dbl" title="Antal brændte forsøg på double i denne runde" class="no-spinner w-32 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-center text-amber-300 font-bold text-sm" />
+              <button onclick="submit501()" class="px-5 py-2.5 rounded-xl bg-dart-green hover:bg-green-600 text-white text-sm font-black">Registrer</button>
+              <button onclick="undo501()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-bold">Fortryd</button>
+              <button onclick="reset501()" class="px-4 py-2.5 rounded-xl bg-red-950/60 border border-red-900 hover:bg-red-900/60 text-red-200 text-sm font-bold">Ny kamp</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+              <span class="font-bold text-zinc-400 mr-1">Brændte double-forsøg (hurtig):</span>
+              <button onclick="addMissedDoubles501(1)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-bold">+1 brændt</button>
+              <button onclick="addMissedDoubles501(2)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-bold">+2 brændte</button>
+              <button onclick="addMissedDoubles501(3)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-bold">+3 brændte</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button onclick="quick501(26)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">26</button>
+              <button onclick="quick501(41)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">41</button>
+              <button onclick="quick501(45)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">45</button>
+              <button onclick="quick501(60)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">60</button>
+              <button onclick="quick501(81)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">81</button>
+              <button onclick="quick501(85)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">85</button>
+              <button onclick="quick501(100)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">100</button>
+              <button onclick="quick501(140)" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold">140</button>
+              <button onclick="quick501(180)" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black">180!</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-zinc-800/80">
+              <span class="text-[11px] font-bold text-zinc-400">🎯 Registrer sæt som slut:</span>
+              <button onclick="checkout501(1)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Luk sæt (1 pil)</button>
+              <button onclick="checkout501(2)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Luk sæt (2 pile)</button>
+              <button onclick="checkout501(3)" class="px-3.5 py-1.5 rounded-lg bg-dart-green/20 hover:bg-dart-green border border-dart-green/50 text-dart-greenLight hover:text-white text-xs font-black transition-all">Luk sæt (3 pile)</button>
+            </div>
+            <div id="m501-history" class="text-xs text-zinc-400 text-center min-h-[20px]">Ingen kast endnu.</div>
+          </div>
+
+          <!-- GEMTE 501 KAMPE -->
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-black text-white text-sm">📜 Spillede 501-kampe (gemt score &amp; statistik)</h3>
+              <button onclick="clearCupHistory()" class="text-[11px] text-zinc-400 hover:text-red-300 underline">Ryd kampe</button>
+            </div>
+            <div id="m501-saved-matches" class="space-y-2 text-xs text-zinc-300"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: STATISTIKCENTER -->
+      <section id="tab-stats" class="hidden space-y-6">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+            <div>
+              <h2 class="text-2xl font-black text-white">📊 Statistikcenter — Spillede kampe</h2>
+              <p class="text-xs text-zinc-400 mt-1">Samlet overblik over alle spillede 501-kampe med snit, lukke-%, bedste sæt og vinderprocent.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="stats-mode-filter" onchange="renderStatsCenter()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                <option value="all">Alle kampe (Single + Double)</option>
+                <option value="Single">Kun Single (1 vs 1)</option>
+                <option value="Double">Kun Double (2 vs 2)</option>
+              </select>
+              <select id="stats-player-filter" onchange="renderStatsCenter()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                <option value="all">Alle spillere / hold</option>
+              </select>
+              <button onclick="showTab('m501')" class="px-3 py-2 rounded-xl bg-dart-green hover:bg-green-600 text-white text-xs font-black transition-all">🎯 Ny 501-kamp</button>
+            </div>
+          </div>
+
+          <!-- NØGLETAL -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
+              <div id="stats-total-matches" class="text-2xl sm:text-3xl font-black text-white">0</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-1">Spillede kampe</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
+              <div id="stats-avg-overall" class="text-2xl sm:text-3xl font-black text-dart-greenLight">0.00</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-1">Gns. snit (kampe)</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
+              <div id="stats-best-leg" class="text-2xl sm:text-3xl font-black text-amber-400">-</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-1">Hurtigste luk (dart)</div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center">
+              <div id="stats-avg-checkout" class="text-2xl sm:text-3xl font-black text-white">0%</div>
+              <div class="text-[11px] text-zinc-400 font-semibold mt-1">Gns. lukke-% (vinder)</div>
+            </div>
+          </div>
+
+          <!-- SPILLER-STATISTIK TABEL -->
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-black text-white text-sm">🏅 Spiller- &amp; holdstatistik (rangeret efter sejre &amp; snit)</h3>
+              <span id="stats-players-count" class="text-[11px] text-zinc-400 font-bold">0 spillere</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[640px]">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400">
+                    <th class="py-2 pr-3">#</th>
+                    <th class="py-2 pr-3">Spiller / Hold</th>
+                    <th class="py-2 px-2 text-center">Kampe</th>
+                    <th class="py-2 px-2 text-center">V</th>
+                    <th class="py-2 px-2 text-center">T</th>
+                    <th class="py-2 px-2 text-center">Vinder-%</th>
+                    <th class="py-2 px-2 text-center">Gns. snit</th>
+                    <th class="py-2 px-2 text-center">Højeste snit</th>
+                    <th class="py-2 px-2 text-center">Bedste sæt</th>
+                    <th class="py-2 pl-2 text-center">Lukke-%</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-player-table" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- FILTRERET KAMPHISTORIK -->
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-black text-white text-sm">📜 Spillede kampe (filtreret)</h3>
+              <button onclick="clearCupHistory()" class="text-[11px] text-zinc-400 hover:text-red-300 underline">Ryd kamphistorik</button>
+            </div>
+            <div id="stats-matches-list" class="space-y-2 text-xs text-zinc-300"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: OPRET EVENT -->
+  <div id="event-modal" class="hidden fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">＋ Opret event</h3>
+        <button onclick="closeEventModal()" class="text-zinc-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-zinc-400">Titel</label>
+          <input id="ev-title" type="text" placeholder="F.eks. Pokalkamp" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-zinc-400">Dato</label>
+            <input id="ev-date" type="date" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400">Tidspunkt</label>
+            <input id="ev-time" type="time" value="18:00" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-bold">Annuller</button>
+        <button onclick="saveNewEvent()" class="px-4 py-2 rounded-xl bg-dart-green text-white text-xs font-black">Gem event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DAG / TILMELDING -->
+  <div id="day-modal" class="hidden fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="day-modal-title" class="text-lg font-black text-white">Tilmelding</h3>
+        <button onclick="closeDayModal()" class="text-zinc-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="day-modal-events" class="space-y-2 text-sm"></div>
+      <div class="space-y-2 border-t border-zinc-800 pt-3">
+        <label class="text-xs font-bold text-zinc-400">Tilmeld / frameld spiller</label>
+        <select id="day-modal-player" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white"></select>
+        <button id="day-modal-action-btn" onclick="toggleDaySignup()" class="w-full py-2.5 rounded-xl bg-dart-green text-white text-sm font-black">Tilmeld / Frameld</button>
+      </div>
+      <div class="space-y-1 border-t border-zinc-800 pt-3">
+        <div class="text-xs font-bold text-zinc-400"><span id="day-modal-list-label">Tilmeldte</span> (<span id="day-modal-count">0</span>):</div>
+        <div id="day-modal-list" class="text-xs text-zinc-200 flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INDBYGGET WALK-ON AFSPILLER -->
+  <div id="walkon-player-modal" onclick="if (event.target === this) closeWalkonPlayer()" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl p-5 w-full max-w-xl space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-black uppercase tracking-wider text-amber-400">🎵 Walk-on afspiller</div>
+          <h3 id="walkon-player-title" class="text-lg font-black text-white truncate">Walk-on sang</h3>
+          <div id="walkon-player-subtitle" class="text-xs text-zinc-400 truncate"></div>
+        </div>
+        <button onclick="closeWalkonPlayer()" class="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm shrink-0">✕</button>
+      </div>
+      <div id="walkon-player-body" class="rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="walkon-player-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-100 transition-all">Åbn i nyt vindue ↗</a>
+          <button type="button" onclick="copyCurrentWalkonUrl()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 transition-all">Kopiér link</button>
+        </div>
+        <button type="button" onclick="closeWalkonPlayer()" class="px-4 py-2 rounded-xl bg-red-950/70 hover:bg-red-900/70 border border-red-900 text-xs font-black text-red-200 transition-all">Stop &amp; luk</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kokkedal_dartklub_state_v2';
+    const DEFAULT_PASS = '1234';
+
+    // Standardmedlemmer (24 stk.)
+    const DEFAULT_MEMBERS = [
+      'Lars Nilsson', 'Dan Olesen', 'Bjarke Olesen', 'Søren Frandsen',
+      'Torben Mehl', 'August Nilsson', 'Bo Henningsen', 'Jørgen Andersen',
+      'David Sandquist', 'Kenneth Jensen', 'Karste Andersen', 'Allan Vitting',
+      'Gustav Henningsen', 'Kasper Vingård', 'Lars Lundberg', 'Marek Suiber',
+      'Michael Larsen', 'Michael Krebs', 'Palle Nilsson', 'Patrick Santana',
+      'Tino Santana', 'Alex Christiansen', 'Pia Andersen', 'Sylvester Boesen'
+    ].map((name, i) => ({
+      id: i + 1,
+      name,
+      nickname: name === 'Lars Nilsson' ? 'Hr. Nilsson' : '',
+      walkon: '',
+      walkonUrl: '',
+      password: DEFAULT_PASS,
+      avatar: '',
+      notes: '',
+      bestAvg: '',
+      goalAvg: '',
+      goal180: ''
+    }));
+
+    // Standardevent i kalenderen
+    const DEFAULT_EVENTS = [
+      { id: 'sæsonstart-2027', date: '2027-01-13', time: '18:00', title: 'Sæsonstart / Lokalopgør' }
+    ];
+
+    function getDefaultState() {
+      return {
+        members: JSON.parse(JSON.stringify(DEFAULT_MEMBERS)),
+        events: JSON.parse(JSON.stringify(DEFAULT_EVENTS)),
+        signups: {},
+        league: {},
+        cupHistory: [],
+        g100History: [],
+        g121Best: 121,
+        g131Best: 131,
+        dlockBest: null,
+        dlockHistory: [],
+        highscores: {
+          g131: null,
+          g121: null,
+          g100: null,
+          bobs: null,
+          dlock: null,
+          m501Darts: null,
+          m501Avg: null
+        },
+        cupBracket: null,
+        currentUserId: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.members || !parsed.members.length) {
+          parsed.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+        } else {
+          parsed.members = parsed.members.map(m => ({
+            nickname: m.name === 'Lars Nilsson' ? 'Hr. Nilsson' : '',
+            walkon: '',
+            walkonUrl: '',
+            password: DEFAULT_PASS,
+            avatar: '',
+            notes: '',
+            bestAvg: '',
+            goalAvg: '',
+            goal180: '',
+            ...m
+          }));
+        }
+        if (!parsed.events) parsed.events = [];
+        if (!parsed.events.some(e => e.id === 'sæsonstart-2027')) {
+          parsed.events.push(DEFAULT_EVENTS[0]);
+        }
+        if (!parsed.signups) parsed.signups = {};
+        if (!parsed.league) parsed.league = {};
+        if (!parsed.cupHistory) parsed.cupHistory = [];
+        if (!parsed.g100History) parsed.g100History = [];
+        if (!parsed.dlockHistory) parsed.dlockHistory = [];
+        if (parsed.dlockBest === undefined) parsed.dlockBest = null;
+        if (parsed.currentUserId === undefined) parsed.currentUserId = null;
+
+        // Sikr highscores-objekt og overfør evt. eksisterende historik
+        const defaultHs = {
+          g131: null,
+          g121: null,
+          g100: null,
+          bobs: null,
+          dlock: null,
+          m501Darts: null,
+          m501Avg: null
+        };
+        parsed.highscores = { ...defaultHs, ...(parsed.highscores || {}) };
+        if (!parsed.highscores.g100 && parsed.g100History.length) {
+          const best100 = parsed.g100History.reduce((best, r) => {
+            const sc = r.score !== undefined ? r.score : ((r.singles || 0) + (r.doubles || 0) * 2 + (r.trebles || 0) * 3);
+            return (!best || sc > best.score) ? { player: r.player, score: sc, target: r.target, date: r.date } : best;
+          }, null);
+          if (best100) parsed.highscores.g100 = best100;
+        }
+        if (!parsed.highscores.dlock && parsed.dlockHistory.length) {
+          const bestDl = parsed.dlockHistory.reduce((best, r) => (
+            (!best || r.visits < best.visits) ? { player: r.player, visits: r.visits, darts: r.darts, date: r.date } : best
+          ), null);
+          if (bestDl) parsed.highscores.dlock = bestDl;
+        }
+
+        return parsed;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentUserId = state.currentUserId || null;
+    let calYear = 2027;
+    let calMonth = 0; // Januar 2027
+    let activeDayKey = null;
+    let activeTrainingGame = 'g131';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Kunne ikke gemme lokalt:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function safeUrl(url) {
+      const u = String(url || '').trim();
+      if (!u) return '';
+      if (/^https?:\/\//i.test(u)) return u;
+      return 'https://' + u;
+    }
+
+    function renderClubLogos() {
+      const svg = `<svg viewBox="0 0 64 64" class="w-full h-full">
+        <circle cx="32" cy="32" r="30" fill="#18181b" stroke="#22c55e" stroke-width="3"/>
+        <circle cx="32" cy="32" r="22" fill="#15803d"/>
+        <circle cx="32" cy="32" r="14" fill="#b91c1c"/>
+        <circle cx="32" cy="32" r="6" fill="#facc15"/>
+      </svg>`;
+      ['sidebar-logo', 'top-logo', 'hero-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
+    }
+
+    function getMember(id) {
+      return state.members.find(m => String(m.id) === String(id)) || null;
+    }
+
+    function getInitials(name) {
+      return String(name || '?').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function populatePlayerSelects() {
+      const optionsHtml = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      const selectIds = [
+        'portal-member-select',
+        'g131-a1', 'g131-a2', 'g131-b1', 'g131-b2',
+        'g121-player',
+        'g100-player', 'g100-player2',
+        'bobs-player', 'bobs-player2',
+        'dlock-player',
+        'day-modal-player',
+        'm501-a1', 'm501-a2', 'm501-b1', 'm501-b2'
+      ];
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = optionsHtml;
+        if (prev && state.members.some(m => String(m.id) === String(prev))) {
+          el.value = prev;
+        } else if ((id.endsWith('player2') || id === 'm501-b1' || id === 'g131-a2') && state.members.length > 1) {
+          el.value = String(state.members[1].id);
+        } else if ((id === 'm501-a2' || id === 'g131-b1') && state.members.length > 2) {
+          el.value = String(state.members[2].id);
+        } else if ((id === 'm501-b2' || id === 'g131-b2') && state.members.length > 3) {
+          el.value = String(state.members[3].id);
+        }
+      });
+
+      const targetEl = document.getElementById('g100-target');
+      if (targetEl && !targetEl.innerHTML) {
+        targetEl.innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${20 - i}">Felt ${20 - i}</option>`).join('') + `<option value="BULL">Bull</option>`;
+      }
+      render501Names();
+      render131UI();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      if (!sb) return;
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('flex');
+    }
+
+    function showTab(tab) {
+      const protectedTabs = ['profile', 'training', 'g131', 'g121', 'g100', 'bobs', 'dlock', 'm501', 'cup', 'stats'];
+      if (protectedTabs.includes(tab) && !currentUserId) {
+        showToast('Log ind først for at få adgang');
+        tab = 'overview';
+      }
+
+      const isTrainingSub = ['g131', 'g121', 'g100', 'bobs', 'dlock'].includes(tab);
+      const targetTab = isTrainingSub ? 'training' : tab;
+
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const active = document.getElementById(`tab-${targetTab}`);
+      if (active) active.classList.remove('hidden');
+
+      // Opdater sidebar-knapper
+      document.querySelectorAll('aside nav button').forEach(btn => {
+        btn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800 transition-all';
+      });
+      const activeSideBtn = document.getElementById(`nav-${targetTab}`);
+      if (activeSideBtn) {
+        activeSideBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-dart-green/20 text-dart-greenLight border border-dart-green/30 transition-all';
+      }
+
+      // Opdater synlige top-knapper
+      document.querySelectorAll('#app-nav-bar button').forEach(btn => {
+        btn.className = 'px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-center transition-all';
+      });
+      const activeTopBtn = document.getElementById(`top-nav-${targetTab}`);
+      if (activeTopBtn) {
+        activeTopBtn.className = 'px-2.5 py-2 rounded-xl bg-dart-green text-white border border-dart-greenLight/40 text-center transition-all';
+      }
+
+      if (targetTab === 'overview') renderOverview();
+      if (targetTab === 'members') renderMembers();
+      if (targetTab === 'calendar') renderCalendar();
+      if (targetTab === 'profile') renderMyPage();
+      if (targetTab === 'training') showTrainingGame(isTrainingSub ? tab : activeTrainingGame);
+      if (targetTab === 'm501') { render501UI(); renderAllHighscores(); }
+      if (targetTab === 'cup') { renderLeagueAndCup(); renderCupBracket(); }
+      if (targetTab === 'stats') { renderStatsCenter(); }
+
+      if (window.innerWidth < 768) {
+        const sb = document.getElementById('sidebar');
+        if (sb) {
+          sb.classList.add('hidden');
+          sb.classList.remove('flex');
+        }
+      }
+    }
+
+    function showTrainingGame(gameKey) {
+      activeTrainingGame = gameKey || 'g131';
+      ['g131', 'g121', 'g100', 'bobs', 'dlock'].forEach(k => {
+        const panel = document.getElementById(`tc-panel-${k}`);
+        const btn = document.getElementById(`tc-btn-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== activeTrainingGame);
+        if (btn) {
+          btn.className = k === activeTrainingGame
+            ? 'px-3.5 py-2 rounded-xl text-xs font-black bg-dart-green text-white transition-all'
+            : 'px-3.5 py-2 rounded-xl text-xs font-black bg-zinc-950 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 transition-all';
+        }
+      });
+      if (activeTrainingGame === 'g131') render131UI();
+      if (activeTrainingGame === 'g121') update121UI();
+      if (activeTrainingGame === 'g100') { update100UI(); render100History(); }
+      if (activeTrainingGame === 'dlock') { renderDoubleLockUI(); renderDoubleLockHistory(); }
+      renderAllHighscores();
+    }
+
+    function renderAllHighscores() {
+      const hs = state.highscores || {};
+
+      // 131 (12 dart)
+      const g131Text = hs.g131
+        ? `Niveau ${hs.g131.score} (${hs.g131.player})`
+        : (state.g131Best && state.g131Best > 131 ? `Niveau ${state.g131Best}` : 'Ingen rekord');
+      const g131BestEl = document.getElementById('g131-best');
+      if (g131BestEl) g131BestEl.textContent = g131Text;
+      const ov131Score = document.getElementById('hs-ov-g131-score');
+      const ov131Player = document.getElementById('hs-ov-g131-player');
+      if (ov131Score) ov131Score.textContent = hs.g131 ? `Niveau ${hs.g131.score}` : 'Ingen rekord';
+      if (ov131Player) ov131Player.textContent = hs.g131 ? hs.g131.player : '-';
+
+      // 121 (9 dart)
+      const g121Text = hs.g121
+        ? `Niveau ${hs.g121.score} (${hs.g121.player})`
+        : (state.g121Best && state.g121Best > 121 ? `Niveau ${state.g121Best}` : 'Ingen rekord');
+      const g121BestEl = document.getElementById('g121-best');
+      if (g121BestEl) g121BestEl.textContent = g121Text;
+      const ov121Score = document.getElementById('hs-ov-g121-score');
+      const ov121Player = document.getElementById('hs-ov-g121-player');
+      if (ov121Score) ov121Score.textContent = hs.g121 ? `Niveau ${hs.g121.score}` : 'Ingen rekord';
+      if (ov121Player) ov121Player.textContent = hs.g121 ? hs.g121.player : '-';
+
+      // 100 Dart
+      const g100BestEl = document.getElementById('g100-best');
+      if (g100BestEl) {
+        g100BestEl.textContent = hs.g100
+          ? `${hs.g100.score} pt — Felt ${hs.g100.target} (${hs.g100.player})`
+          : 'Ingen rekord';
+      }
+      const ov100Score = document.getElementById('hs-ov-g100-score');
+      const ov100Player = document.getElementById('hs-ov-g100-player');
+      if (ov100Score) ov100Score.textContent = hs.g100 ? `${hs.g100.score} pt (Felt ${hs.g100.target})` : 'Ingen rekord';
+      if (ov100Player) ov100Player.textContent = hs.g100 ? hs.g100.player : '-';
+
+      // Bob's 27
+      const bobsBestEl = document.getElementById('bobs-best');
+      if (bobsBestEl) {
+        bobsBestEl.textContent = hs.bobs
+          ? `${hs.bobs.score} pt (${hs.bobs.player})`
+          : 'Ingen rekord';
+      }
+      const ovBobsScore = document.getElementById('hs-ov-bobs-score');
+      const ovBobsPlayer = document.getElementById('hs-ov-bobs-player');
+      if (ovBobsScore) ovBobsScore.textContent = hs.bobs ? `${hs.bobs.score} pt` : 'Ingen rekord';
+      if (ovBobsPlayer) ovBobsPlayer.textContent = hs.bobs ? hs.bobs.player : '-';
+
+      // Double Lock
+      const dlockBestEl = document.getElementById('dlock-best');
+      if (dlockBestEl) {
+        dlockBestEl.textContent = hs.dlock
+          ? `${hs.dlock.visits} runder / ${hs.dlock.darts} pile (${hs.dlock.player})`
+          : (state.dlockBest ? `${state.dlockBest} runder (${state.dlockBest * 3} pile)` : 'Ingen rekord');
+      }
+      const ovDlockScore = document.getElementById('hs-ov-dlock-score');
+      const ovDlockPlayer = document.getElementById('hs-ov-dlock-player');
+      if (ovDlockScore) ovDlockScore.textContent = hs.dlock ? `${hs.dlock.visits} runder (${hs.dlock.darts} pile)` : 'Ingen rekord';
+      if (ovDlockPlayer) ovDlockPlayer.textContent = hs.dlock ? hs.dlock.player : '-';
+
+      // 501 Live
+      const m501DartsEl = document.getElementById('m501-best-darts');
+      if (m501DartsEl) {
+        m501DartsEl.textContent = hs.m501Darts
+          ? `${hs.m501Darts.darts} dart (${hs.m501Darts.player})`
+          : 'Ingen rekord';
+      }
+      const m501AvgEl = document.getElementById('m501-best-avg');
+      if (m501AvgEl) {
+        m501AvgEl.textContent = hs.m501Avg
+          ? `${Number(hs.m501Avg.avg).toFixed(2)} i snit (${hs.m501Avg.player})`
+          : 'Ingen rekord';
+      }
+      const ov501Score = document.getElementById('hs-ov-m501-score');
+      const ov501Player = document.getElementById('hs-ov-m501-player');
+      if (ov501Score) {
+        ov501Score.textContent = hs.m501Darts
+          ? `${hs.m501Darts.darts} dart`
+          : (hs.m501Avg ? `${Number(hs.m501Avg.avg).toFixed(2)} snit` : 'Ingen rekord');
+      }
+      if (ov501Player) {
+        ov501Player.textContent = hs.m501Darts
+          ? hs.m501Darts.player
+          : (hs.m501Avg ? hs.m501Avg.player : '-');
+      }
+    }
+
+    function closeCalendarFullscreen() {
+      showTab('overview');
+    }
+
+    // --- LOGIN & OVERBLIK ---
+    function clearLoginError() {
+      const errEl = document.getElementById('login-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+    window.clearLoginError = clearLoginError;
+
+    function showLoginError(msg) {
+      const errEl = document.getElementById('login-error');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+    }
+    window.showLoginError = showLoginError;
+
+    function loginMember() {
+      const selectEl = document.getElementById('portal-member-select');
+      const pwEl = document.getElementById('portal-password');
+      if (!selectEl || !pwEl) return;
+
+      const id = selectEl.value;
+      const pw = pwEl.value.trim();
+      const m = getMember(id);
+      if (!m) {
+        showLoginError('Vælg venligst et gyldigt medlem.');
+        return;
+      }
+
+      const expectedPw = String(m.password || DEFAULT_PASS).trim();
+      if (pw !== expectedPw) {
+        const msg = 'Forkert adgangskode';
+        showLoginError(msg);
+        showToast(msg);
+        return;
+      }
+
+      clearLoginError();
+      currentUserId = m.id;
+      state.currentUserId = m.id;
+      saveState();
+      pwEl.value = '';
+      renderOverview();
+      showToast(`Velkommen, ${m.name}!`);
+    }
+
+    function logoutMember() {
+      currentUserId = null;
+      state.currentUserId = null;
+      saveState();
+      clearLoginError();
+      renderOverview();
+      showTab('overview');
+      showToast('Du er nu logget ud');
+    }
+
+    function resetSelectedPassword() {
+      const selectEl = document.getElementById('portal-member-select');
+      if (!selectEl) return;
+      const m = getMember(selectEl.value);
+      if (!m) return;
+      m.password = DEFAULT_PASS;
+      saveState();
+      clearLoginError();
+      showToast(`Adgangskode er nulstillet for ${m.name}`);
+    }
+
+    function goToChangePassword() {
+      showTab('profile');
+      setTimeout(() => {
+        const el = document.getElementById('mp-password-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = document.getElementById('mp-new-password');
+        if (input) input.focus();
+      }, 120);
+    }
+
+    function goToWalkon() {
+      showTab('profile');
+      setTimeout(() => {
+        const el = document.getElementById('mp-walkon-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = document.getElementById('mp-walkon');
+        if (input) input.focus();
+      }, 120);
+    }
+
+    function renderOverview() {
+      const statM = document.getElementById('stat-members');
+      const statE = document.getElementById('stat-events');
+      const statS = document.getElementById('stat-signups');
+      if (statM) statM.textContent = state.members.length;
+      if (statE) statE.textContent = state.events.length;
+      const totalSignups = Object.values(state.signups).reduce((acc, arr) => acc + arr.length, 0);
+      if (statS) statS.textContent = totalSignups;
+
+      const loginForm = document.getElementById('login-form');
+      const loggedBox = document.getElementById('logged-in-box');
+      const sidebarUser = document.getElementById('sidebar-user');
+      const topArea = document.getElementById('top-user-area');
+      const heroTitle = document.getElementById('overview-hero-title');
+      const memberCard = document.getElementById('overview-member-card');
+
+      const user = currentUserId ? getMember(currentUserId) : null;
+      if (user) {
+        if (loginForm) loginForm.classList.add('hidden');
+        loggedBox.classList.remove('hidden');
+        if (heroTitle) heroTitle.textContent = `Velkommen tilbage, ${user.name}!`;
+
+        // Opdater forsidens medlemskort
+        if (memberCard) {
+          memberCard.classList.remove('hidden');
+          document.getElementById('ov-member-avatar').innerHTML = user.avatar
+            ? `<img src="${user.avatar}" class="w-full h-full object-cover" />`
+            : getInitials(user.name);
+          document.getElementById('ov-member-name').textContent = user.name;
+          document.getElementById('ov-member-nickname').textContent = user.nickname ? `"${user.nickname}"` : '';
+
+          document.getElementById('ov-stat-avg').textContent = user.bestAvg || '-';
+          document.getElementById('ov-stat-goals').textContent = (user.goalAvg || user.goal180)
+            ? `${user.goalAvg || '-'} / ${user.goal180 || '-'}`
+            : '-';
+          const userSignups = Object.values(state.signups).filter(arr => arr.includes(user.id)).length;
+          document.getElementById('ov-stat-signups').textContent = userSignups;
+          const userWins = Object.entries(state.league || {}).reduce((sum, [k, v]) => (
+            k.split(' & ').includes(user.name) ? sum + v : sum
+          ), 0);
+          document.getElementById('ov-stat-wins').textContent = userWins;
+        }
+
+        document.getElementById('login-name').textContent = user.name;
+        document.getElementById('login-nickname').textContent = user.nickname ? `"${user.nickname}"` : '';
+        document.getElementById('login-avatar').innerHTML = user.avatar
+          ? `<img src="${user.avatar}" class="w-full h-full object-cover" />`
+          : getInitials(user.name);
+        sidebarUser.textContent = `Logget ind: ${user.name}`;
+        topArea.innerHTML = `<button onclick="showTab('profile')" class="px-3 py-1.5 rounded-xl bg-dart-green text-white text-xs font-black truncate max-w-[160px]">${escapeHtml(user.name)}</button>`;
+      } else {
+        if (loginForm) loginForm.classList.remove('hidden');
+        loggedBox.classList.add('hidden');
+        if (heroTitle) heroTitle.textContent = 'Velkommen til Kokkedal Dartklub';
+        if (memberCard) memberCard.classList.add('hidden');
+        sidebarUser.textContent = 'Ikke logget ind';
+        topArea.innerHTML = `<button onclick="showTab('overview')" class="px-3 py-1.5 rounded-xl bg-dart-green text-white text-xs font-black">Log ind</button>`;
+      }
+      renderAllHighscores();
+    }
+
+    // --- MIN SIDE ---
+    function renderMyPage() {
+      const m = getMember(currentUserId);
+      if (!m) return;
+      document.getElementById('mp-name').textContent = m.name;
+      document.getElementById('mp-nickname-badge').textContent = m.nickname ? `"${m.nickname}"` : '';
+
+      const headerWalkonEl = document.getElementById('mp-header-walkon');
+      if (headerWalkonEl) {
+        if (m.walkonUrl) {
+          const label = m.walkon ? escapeHtml(m.walkon) : 'Walk-on sang';
+          headerWalkonEl.innerHTML = `<button type="button" onclick="playMemberWalkon(${m.id})" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs font-black transition-all">▶ ${label}</button>`;
+        } else if (m.walkon) {
+          headerWalkonEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold">🎵 ${escapeHtml(m.walkon)}</span>`;
+        } else {
+          headerWalkonEl.innerHTML = '';
+        }
+      }
+
+      document.getElementById('mp-avatar').innerHTML = m.avatar
+        ? `<img src="${m.avatar}" class="w-full h-full object-cover" />`
+        : getInitials(m.name);
+
+      document.getElementById('mp-nickname').value = m.nickname || '';
+      document.getElementById('mp-walkon').value = m.walkon || '';
+      document.getElementById('mp-walkon-url').value = m.walkonUrl || '';
+
+      const previewEl = document.getElementById('mp-walkon-preview');
+      if (m.walkonUrl) {
+        const label = m.walkon ? escapeHtml(m.walkon) : 'Walk-on sang';
+        previewEl.innerHTML = `<span class="text-zinc-400 mr-2 font-semibold">Gemt walk-on:</span><button type="button" onclick="playMemberWalkon(${m.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 font-bold">▶ ${label}</button>`;
+      } else if (m.walkon) {
+        previewEl.innerHTML = `<span class="text-zinc-400 mr-2 font-semibold">Gemt walk-on:</span><span class="text-zinc-200 font-bold">🎵 ${escapeHtml(m.walkon)}</span> <span class="text-zinc-500">(intet link tilføjet)</span>`;
+      } else {
+        previewEl.textContent = 'Ingen walk-on sang gemt endnu.';
+      }
+
+      document.getElementById('mp-notes').value = m.notes || '';
+      document.getElementById('mp-best-avg').value = m.bestAvg || '';
+      document.getElementById('mp-best-avg-display').textContent = m.bestAvg ? `Gemt rekord: ${m.bestAvg} i snit` : 'Ingen rekord gemt endnu.';
+      document.getElementById('mp-goal-avg').value = m.goalAvg || '';
+      document.getElementById('mp-goal-180').value = m.goal180 || '';
+      document.getElementById('mp-goals-display').textContent = (m.goalAvg || m.goal180)
+        ? `Aktivt mål: Snit ${m.goalAvg || '-'} • 180'ere: ${m.goal180 || '-'}`
+        : 'Ingen mål sat endnu.';
+
+      const count = Object.values(state.signups).filter(arr => arr.includes(m.id)).length;
+      document.getElementById('mp-signups').textContent = count;
+    }
+
+    let activeWalkonUrl = '';
+
+    function getWalkonEmbedHtml(rawUrl) {
+      const url = safeUrl(rawUrl);
+
+      // YouTube (watch, youtu.be, shorts, embed, music.youtube)
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        const embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+        return `<div class="aspect-video w-full bg-black"><iframe class="w-full h-full" src="${embedUrl}" title="YouTube Walk-on" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+      }
+
+      // Spotify (track, album, playlist, episode)
+      const spMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/i);
+      if (spMatch) {
+        const embedUrl = `https://open.spotify.com/embed/${spMatch[1].toLowerCase()}/${spMatch[2]}?utm_source=generator&theme=0`;
+        return `<iframe class="w-full" style="height:152px" src="${embedUrl}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      }
+
+      // Direkte lydfil (.mp3, .wav, .ogg, .m4a, .aac)
+      if (/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i.test(url)) {
+        return `<div class="p-6"><audio controls autoplay class="w-full"><source src="${escapeHtml(url)}">Din browser understøtter ikke lydafspilning.</audio></div>`;
+      }
+
+      // Fallback til øvrige links
+      return `
+        <div class="p-6 text-center space-y-3">
+          <div class="text-sm font-bold text-zinc-200">Dette link kan ikke indlejres direkte i afspilleren.</div>
+          <div class="text-xs text-zinc-400 break-all">${escapeHtml(url)}</div>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-black transition-all">▶ Åbn sangen i nyt vindue ↗</a>
+        </div>
+      `;
+    }
+
+    function playWalkon(rawUrl, title, playerName) {
+      const url = safeUrl(rawUrl);
+      if (!url) return showToast('Intet walk-on link fundet');
+      activeWalkonUrl = url;
+
+      const modal = document.getElementById('walkon-player-modal');
+      const titleEl = document.getElementById('walkon-player-title');
+      const subEl = document.getElementById('walkon-player-subtitle');
+      const bodyEl = document.getElementById('walkon-player-body');
+      const extEl = document.getElementById('walkon-player-external');
+
+      if (titleEl) titleEl.textContent = title || 'Walk-on sang';
+      if (subEl) subEl.textContent = playerName ? `Spiller: ${playerName}` : '';
+      if (extEl) extEl.href = url;
+      if (bodyEl) bodyEl.innerHTML = getWalkonEmbedHtml(url);
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function playMemberWalkon(memberId) {
+      const m = getMember(memberId);
+      if (!m || !m.walkonUrl) return showToast('Intet walk-on link gemt for dette medlem');
+      playWalkon(m.walkonUrl, m.walkon || 'Walk-on sang', m.name);
+    }
+
+    function closeWalkonPlayer() {
+      const modal = document.getElementById('walkon-player-modal');
+      const bodyEl = document.getElementById('walkon-player-body');
+      if (bodyEl) bodyEl.innerHTML = '';
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copyCurrentWalkonUrl() {
+      if (!activeWalkonUrl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activeWalkonUrl)
+          .then(() => showToast('Link kopieret til udklipsholder'))
+          .catch(() => showToast('Kunne ikke kopiere link'));
+      } else {
+        showToast(activeWalkonUrl);
+      }
+    }
+
+    function testWalkonLink() {
+      const m = getMember(currentUserId);
+      const inputUrl = document.getElementById('mp-walkon-url')?.value.trim() || '';
+      const inputTitle = document.getElementById('mp-walkon')?.value.trim() || '';
+      const rawUrl = inputUrl || (m ? m.walkonUrl : '');
+      const title = inputTitle || (m ? m.walkon : '') || 'Walk-on sang';
+      if (!rawUrl) {
+        return showToast('Indtast et YouTube-, Spotify- eller lydfil-link først');
+      }
+      playWalkon(rawUrl, title, m ? m.name : '');
+    }
+// ... existing code ... -->
+    // --- MEDLEMMER ---
+    function renderMembers() {
+      document.getElementById('members-count').textContent = state.members.length;
+      const grid = document.getElementById('members-grid');
+      grid.innerHTML = state.members.map(m => {
+        const nickHtml = m.nickname ? `<div class="text-xs text-amber-400 font-bold truncate">"${escapeHtml(m.nickname)}"</div>` : '';
+        const walkonHtml = m.walkonUrl
+          ? `<button type="button" onclick="event.stopPropagation(); playMemberWalkon(${m.id})" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25">▶ ${escapeHtml(m.walkon || 'Walk-on')}</button>`
+          : (m.walkon ? `<div class="text-[11px] text-zinc-400 truncate mt-0.5">🎵 ${escapeHtml(m.walkon)}</div>` : '');
+        return `
+          <div onclick="openMemberFromList(${m.id})" class="cursor-pointer bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 transition-all">
+            <div class="w-12 h-12 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center font-black text-white shrink-0">
+              ${m.avatar ? `<img src="${m.avatar}" class="w-full h-full object-cover" />` : getInitials(m.name)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-white truncate">${escapeHtml(m.name)}</div>
+              ${nickHtml}
+              <div class="text-xs text-zinc-400">Snitrekord: ${escapeHtml(m.bestAvg || '-')}</div>
+              ${walkonHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMemberFromList(id) {
+      document.getElementById('portal-member-select').value = String(id);
+      if (currentUserId === id) {
+        showTab('profile');
+      } else {
+        showTab('overview');
+        document.getElementById('portal-password').focus();
+        showToast('Indtast adgangskode for at åbne medlemmets side');
+      }
+    }
+
+    // --- KALENDER ---
+    function getDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const monthNames = ['Januar', 'Februar', 'Marts', 'April', 'Maj', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'December'];
+      const labelEl = document.getElementById('cal-month-label');
+      if (labelEl) labelEl.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const offset = (firstDay + 6) % 7; // Mandag først
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < offset; i++) html += `<div class="min-h-[90px] bg-zinc-950/40 rounded-xl"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = getDateKey(calYear, calMonth, d);
+        const dayEvents = state.events.filter(e => e.date === key);
+        const signups = state.signups[key] || [];
+        const weekday = new Date(calYear, calMonth, d).getDay();
+        // Træning mandag og onsdag (19:00-22:00) undtagen 13/1
+        const isTraining = (weekday === 1 || weekday === 3) && !(calMonth === 0 && d === 13);
+
+        html += `
+          <div onclick="openDayModal('${key}')" class="cursor-pointer min-h-[90px] bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl p-2 flex flex-col justify-between transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-white">${d}</span>
+              ${signups.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-dart-green/20 text-dart-greenLight font-bold">${signups.length}</span>` : ''}
+            </div>
+            <div class="space-y-1 mt-1">
+              ${isTraining ? `<div class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 truncate">Træning 19:00-22:00</div>` : ''}
+              ${dayEvents.map(e => `<div class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold truncate">★ ${escapeHtml(e.title)} (${escapeHtml(e.time)})</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+      const gridEl = document.getElementById('cal-grid');
+      if (gridEl) gridEl.innerHTML = html;
+    }
+
+    function openEventModal() {
+      document.getElementById('event-modal').classList.remove('hidden');
+      document.getElementById('ev-date').value = getDateKey(calYear, calMonth, 1);
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.add('hidden');
+    }
+
+    function saveNewEvent() {
+      const title = document.getElementById('ev-title').value.trim();
+      const date = document.getElementById('ev-date').value;
+      const time = document.getElementById('ev-time').value || '18:00';
+      if (!title || !date) return showToast('Udfyld titel og dato');
+      state.events.push({ id: String(Date.now()), title, date, time });
+      saveState();
+      document.getElementById('ev-title').value = '';
+      closeEventModal();
+      renderCalendar();
+      renderOverview();
+      showToast('Event oprettet');
+    }
+
+    function isMatchEvent(dayEvents) {
+      if (!dayEvents || !dayEvents.length) return false;
+      return dayEvents.some(e => {
+        const t = (e.title || '').toLowerCase();
+        return !t.includes('turnering') && !t.includes('cup') && !t.includes('pokal');
+      });
+    }
+
+    function openDayModal(key) {
+      activeDayKey = key;
+      document.getElementById('day-modal-title').textContent = `Dato: ${key}`;
+      const dayEvents = state.events.filter(e => e.date === key);
+      const isMatchDay = isMatchEvent(dayEvents);
+      document.getElementById('day-modal-events').innerHTML = dayEvents.length
+        ? dayEvents.map(e => `<div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold text-xs">★ ${escapeHtml(e.title)} — kl. ${escapeHtml(e.time)}</div>`).join('')
+        : `<div class="text-xs text-zinc-400">Tilmelding til træning / klubdag.</div>`;
+      const actionBtn = document.getElementById('day-modal-action-btn');
+      const listLabel = document.getElementById('day-modal-list-label');
+      if (actionBtn) actionBtn.textContent = isMatchDay ? 'Til rådighed / Fjern' : 'Tilmeld / Frameld';
+      if (listLabel) listLabel.textContent = isMatchDay ? 'Til rådighed' : 'Tilmeldte';
+      if (currentUserId) document.getElementById('day-modal-player').value = String(currentUserId);
+      renderDayModalSignups();
+      document.getElementById('day-modal').classList.remove('hidden');
+    }
+
+    function closeDayModal() {
+      document.getElementById('day-modal').classList.add('hidden');
+    }
+
+    function toggleDaySignup() {
+      if (!activeDayKey) return;
+      const pid = Number(document.getElementById('day-modal-player').value);
+      const dayEvents = state.events.filter(e => e.date === activeDayKey);
+      const isMatchDay = isMatchEvent(dayEvents);
+      if (!state.signups[activeDayKey]) state.signups[activeDayKey] = [];
+      const arr = state.signups[activeDayKey];
+      const idx = arr.indexOf(pid);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+        showToast(isMatchDay ? 'Fjernet fra til rådighed' : 'Frameldt');
+      } else {
+        arr.push(pid);
+        showToast(isMatchDay ? 'Sat til rådighed' : 'Tilmeldt');
+      }
+      saveState();
+      renderDayModalSignups();
+      renderCalendar();
+      renderOverview();
+    }
+
+    function renderDayModalSignups() {
+      const arr = state.signups[activeDayKey] || [];
+      document.getElementById('day-modal-count').textContent = arr.length;
+      document.getElementById('day-modal-list').innerHTML = arr.length
+        ? arr.map(id => {
+            const m = getMember(id);
+            return `<span class="px-2 py-1 rounded-lg bg-zinc-800 text-white">${escapeHtml(m ? m.name : 'Ukendt')}</span>`;
+          }).join('')
+        : '<span class="text-zinc-500 italic">Ingen tilmeldte endnu.</span>';
+    }
+
+    // --- 131 (12 DART: 2 SPILLERE SAMMEN ELLER DOUBLE 4 SPILLERE) ---
+    let g131 = {
+      mode: 'coop',
+      turn: 'a',
+      a: { target: 131, score: 131, darts: 0, thrower: 0 },
+      b: { target: 131, score: 131, darts: 0, thrower: 0 },
+      best: state.g131Best || 131
+    };
+
+    function get131TeamNames(team) {
+      const m1 = getMember(document.getElementById(`g131-${team}1`)?.value);
+      const m2 = getMember(document.getElementById(`g131-${team}2`)?.value);
+      const n1 = m1 ? m1.name : 'Spiller 1';
+      const n2 = m2 ? m2.name : 'Spiller 2';
+      return { n1, n2, label: `${n1} & ${n2}` };
+    }
+
+    function set131Mode(mode) {
+      g131.mode = mode;
+      g131.turn = 'a';
+      const teamBSelect = document.getElementById('g131-team-b-select');
+      const cardB = document.getElementById('g131-card-b');
+      const cardsGrid = document.getElementById('g131-cards-grid');
+      const btnCoop = document.getElementById('btn-131-coop');
+      const btnDouble = document.getElementById('btn-131-double');
+
+      if (mode === 'double') {
+        teamBSelect.classList.remove('hidden');
+        cardB.classList.remove('hidden');
+        cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        btnDouble.className = 'px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all';
+        btnCoop.className = 'px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all';
+      } else {
+        teamBSelect.classList.add('hidden');
+        cardB.classList.add('hidden');
+        cardsGrid.className = 'grid grid-cols-1 gap-4';
+        btnCoop.className = 'px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all';
+        btnDouble.className = 'px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all';
+      }
+      render131UI();
+    }
+
+    function select131Turn(team) {
+      if (g131.mode !== 'double') return;
+      g131.turn = team;
+      render131UI();
+    }
+
+    function render131UI() {
+      renderAllHighscores();
+
+      ['a', 'b'].forEach(t => {
+        const names = get131TeamNames(t);
+        const d = g131[t];
+        const nameEl = document.getElementById(`g131-name-${t}`);
+        const targetEl = document.getElementById(`g131-target-${t}`);
+        const scoreEl = document.getElementById(`g131-score-${t}`);
+        const dartsEl = document.getElementById(`g131-darts-${t}`);
+        const leftEl = document.getElementById(`g131-left-${t}`);
+        if (nameEl) nameEl.textContent = names.label;
+        if (targetEl) targetEl.textContent = d.target;
+        if (scoreEl) scoreEl.textContent = d.score;
+        if (dartsEl) dartsEl.textContent = d.darts;
+        if (leftEl) leftEl.textContent = Math.max(0, 12 - d.darts);
+      });
+
+      const cardA = document.getElementById('g131-card-a');
+      const cardB = document.getElementById('g131-card-b');
+      if (cardA) {
+        cardA.className = g131.turn === 'a'
+          ? 'cursor-pointer bg-zinc-950 border-2 border-dart-greenLight rounded-2xl p-6 text-center space-y-2 transition-all'
+          : 'cursor-pointer bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all';
+      }
+      if (cardB && g131.mode === 'double') {
+        cardB.className = g131.turn === 'b'
+          ? 'cursor-pointer bg-zinc-950 border-2 border-amber-400 rounded-2xl p-6 text-center space-y-2 transition-all'
+          : 'cursor-pointer bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all';
+      }
+
+      const activeNames = get131TeamNames(g131.turn);
+      const activeThrower = g131[g131.turn].thrower % 2 === 0 ? activeNames.n1 : activeNames.n2;
+      const turnLabel = document.getElementById('g131-turn-label');
+      if (turnLabel) {
+        turnLabel.textContent = `${activeThrower} (${g131.turn === 'a' ? 'Hold A' : 'Hold B'})`;
+        turnLabel.className = g131.turn === 'a' ? 'text-dart-greenLight font-black' : 'text-amber-400 font-black';
+      }
+    }
+
+    function submit131() {
+      const input = document.getElementById('g131-input');
+      const raw = input.value.trim();
+      const val = Number(raw);
+      if (raw === '' || isNaN(val) || val < 0 || val > 180) {
+        return showToast('Skriv en gyldig score mellem 0 og 180');
+      }
+
+      const team = g131.turn;
+      const d = g131[team];
+      const next = d.score - val;
+      const bust = next < 0 || next === 1;
+
+      if (val === 180 && !bust) trigger180Fireworks();
+
+      d.darts = Math.min(12, d.darts + 3);
+      d.thrower++;
+      input.value = '';
+
+      if (!bust) {
+        d.score = next;
+      } else {
+        showToast('BUST! Ingen point tæller.');
+      }
+
+      if (d.score === 0) {
+        finish131Checkout(team, d);
+      } else if (d.darts >= 12) {
+        d.target = Math.max(2, d.target - 8);
+        showToast(`Ikke lukket på 12 pile (−8) → Næste mål: ${d.target}`);
+        d.score = d.target;
+        d.darts = 0;
+        if (g131.mode === 'double') g131.turn = team === 'a' ? 'b' : 'a';
+      }
+
+      render131UI();
+      input.focus();
+    }
+
+    function checkout131(dartsUsed) {
+      const team = g131.turn;
+      const d = g131[team];
+      if (d.darts >= 12) {
+        return showToast('Alle 12 pile er brugt');
+      }
+      const used = Math.max(1, Math.min(3, Number(dartsUsed) || 3));
+      d.darts = Math.min(12, d.darts + used);
+      d.score = 0;
+      d.thrower++;
+      const input = document.getElementById('g131-input');
+      if (input) input.value = '';
+
+      finish131Checkout(team, d, used);
+      render131UI();
+      if (input) input.focus();
+    }
+
+    function finish131Checkout(team, d, lastRoundDarts) {
+      const remaining = Math.max(0, 12 - d.darts);
+      const bonus = 8 + remaining;
+      d.target += bonus;
+      if (!state.highscores) state.highscores = {};
+      if (!state.highscores.g131 || d.target > state.highscores.g131.score) {
+        g131.best = d.target;
+        state.g131Best = g131.best;
+        state.highscores.g131 = {
+          player: get131TeamNames(team).label,
+          score: d.target,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+        saveState();
+      }
+      const usedText = lastRoundDarts ? `på ${d.darts} pile (${lastRoundDarts} i sidste runde)` : `på ${d.darts} pile`;
+      showToast(`🎯 Lukket ${usedText}! +8 + ${remaining} resterende = +${bonus} → Næste mål: ${d.target}`);
+      d.score = d.target;
+      d.darts = 0;
+      if (g131.mode === 'double') g131.turn = team === 'a' ? 'b' : 'a';
+    }
+
+    function miss131() {
+      const team = g131.turn;
+      const d = g131[team];
+      d.target = Math.max(2, d.target - 8);
+      d.score = d.target;
+      d.darts = 0;
+      showToast(`Missede lukning (−8) → Næste mål: ${d.target}`);
+      if (g131.mode === 'double') g131.turn = team === 'a' ? 'b' : 'a';
+      render131UI();
+    }
+
+    function reset131(fullReset) {
+      ['a', 'b'].forEach(t => {
+        if (fullReset) g131[t].target = 131;
+        g131[t].score = g131[t].target;
+        g131[t].darts = 0;
+        g131[t].thrower = 0;
+      });
+      g131.turn = 'a';
+      render131UI();
+    }
+
+    // --- 121 (9 DART) ---
+    let g121 = { target: 121, score: 121, darts: 0, best: state.g121Best || 121 };
+
+    function update121UI() {
+      const targetEl = document.getElementById('g121-target');
+      const scoreEl = document.getElementById('g121-score');
+      const dartsEl = document.getElementById('g121-darts');
+      if (targetEl) targetEl.textContent = g121.target;
+      if (scoreEl) scoreEl.textContent = g121.score;
+      if (dartsEl) dartsEl.textContent = g121.darts;
+      renderAllHighscores();
+    }
+
+    function submit121() {
+      const input = document.getElementById('g121-input');
+      const raw = input.value.trim();
+      const val = Number(raw);
+      if (raw === '' || isNaN(val) || val < 0 || val > 180) return showToast('Indtast score 0-180');
+      if (val === 180) trigger180Fireworks();
+      const next = g121.score - val;
+      if (next >= 0 && next !== 1) g121.score = next;
+      g121.darts += 3;
+      input.value = '';
+      if (g121.score === 0) {
+        checkout121();
+        return;
+      }
+      if (g121.darts >= 9) {
+        showToast(`Ikke lukket på 9 pile — prøv ${g121.target} igen`);
+        g121.score = g121.target;
+        g121.darts = 0;
+      }
+      update121UI();
+    }
+
+    function checkout121() {
+      showToast(`🎯 Flot lukket ${g121.target}! Næste mål: ${g121.target + 1}`);
+      g121.target += 1;
+      const m = getMember(document.getElementById('g121-player')?.value);
+      const playerName = m ? m.name : 'Spiller';
+      if (!state.highscores) state.highscores = {};
+      if (!state.highscores.g121 || g121.target > state.highscores.g121.score) {
+        g121.best = g121.target;
+        state.g121Best = g121.best;
+        state.highscores.g121 = {
+          player: playerName,
+          score: g121.target,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+        saveState();
+      }
+      g121.score = g121.target;
+      g121.darts = 0;
+      update121UI();
+    }
+
+    function reset121(fullReset) {
+      if (fullReset) g121.target = 121;
+      g121.score = g121.target;
+      g121.darts = 0;
+      update121UI();
+    }
+
+    // --- 100 DART ---
+    let g100 = { darts: 0, singles: 0, doubles: 0, trebles: 0 };
+
+    function update100UI() {
+      const dartsEl = document.getElementById('g100-darts');
+      const scoreEl = document.getElementById('g100-score');
+      const hitsEl = document.getElementById('g100-hits');
+      const bdEl = document.getElementById('g100-breakdown');
+      const totalHits = g100.singles + g100.doubles + g100.trebles;
+      const totalScore = g100.singles * 1 + g100.doubles * 2 + g100.trebles * 3;
+      if (dartsEl) dartsEl.textContent = g100.darts;
+      if (scoreEl) scoreEl.textContent = totalScore;
+      if (hitsEl) hitsEl.textContent = totalHits;
+      if (bdEl) bdEl.textContent = `${g100.singles}S • ${g100.doubles}D • ${g100.trebles}T`;
+    }
+
+    function add100Hit(type) {
+      if (g100.darts >= 100) return showToast('100 pile er nået — gem resultatet eller nulstil');
+      g100.darts = Math.min(100, g100.darts + 1);
+      if (type === 'single') g100.singles++;
+      else if (type === 'double') g100.doubles++;
+      else if (type === 'treble') g100.trebles++;
+      update100UI();
+    }
+
+    function save100Result() {
+      const m = getMember(document.getElementById('g100-player').value);
+      const target = document.getElementById('g100-target').value;
+      if (!m) return showToast('Vælg en spiller');
+      const totalHits = g100.singles + g100.doubles + g100.trebles;
+      const totalScore = g100.singles * 1 + g100.doubles * 2 + g100.trebles * 3;
+      if (g100.darts === 0 && totalHits === 0) return showToast('Registrer nogle pile først');
+      if (!state.g100History) state.g100History = [];
+      state.g100History.unshift({
+        date: new Date().toLocaleDateString('da-DK'),
+        player: m.name,
+        target,
+        hits: totalHits,
+        score: totalScore,
+        singles: g100.singles,
+        doubles: g100.doubles,
+        trebles: g100.trebles,
+        darts: g100.darts
+      });
+      if (!state.highscores) state.highscores = {};
+      if (!state.highscores.g100 || totalScore > state.highscores.g100.score) {
+        state.highscores.g100 = {
+          player: m.name,
+          score: totalScore,
+          target,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+      }
+      saveState();
+      render100History();
+      renderAllHighscores();
+      showToast(`100 Dart gemt: ${m.name} (${totalScore} pt)`);
+      reset100();
+    }
+
+    function render100History() {
+      const el = document.getElementById('g100-history');
+      if (!el) return;
+      const list = state.g100History || [];
+      el.innerHTML = list.length
+        ? list.slice(0, 10).map(r => {
+            const s = r.singles || 0;
+            const d = r.doubles || 0;
+            const t = r.trebles || 0;
+            const sc = r.score !== undefined ? r.score : (s + d * 2 + t * 3);
+            return `
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <span class="truncate"><b class="text-white">${escapeHtml(r.player)}</b> • Felt ${escapeHtml(r.target)}</span>
+                <span class="shrink-0 font-black text-dart-greenLight">${sc} pt • ${s}S • ${d}D • ${t}T <span class="text-zinc-400 font-normal">(${r.hits} i alt • ${r.darts} pile • ${escapeHtml(r.date)})</span></span>
+              </div>
+            `;
+          }).join('')
+        : '<div class="text-zinc-500 italic">Ingen registrerede 100 Dart-runder endnu.</div>';
+    }
+
+    function reset100() {
+      g100 = { darts: 0, singles: 0, doubles: 0, trebles: 0 };
+      update100UI();
+    }
+
+    // --- BOB'S 27 ---
+    let bobs = { score: 27, double: 1 };
+
+    function hitBobs(hits) {
+      if (bobs.double > 20) return showToast('Færdig! Nulstil for ny runde.');
+      if (hits === 0) bobs.score -= bobs.double * 2;
+      else bobs.score += hits * bobs.double * 2;
+      bobs.double++;
+      document.getElementById('bobs-score').textContent = bobs.score;
+      document.getElementById('bobs-double').textContent = bobs.double <= 20 ? `D${bobs.double}` : 'SLUT';
+
+      if (bobs.double > 20) {
+        const m = getMember(document.getElementById('bobs-player')?.value);
+        const playerName = m ? m.name : 'Spiller';
+        if (!state.highscores) state.highscores = {};
+        if (!state.highscores.bobs || bobs.score > state.highscores.bobs.score) {
+          state.highscores.bobs = {
+            player: playerName,
+            score: bobs.score,
+            date: new Date().toLocaleDateString('da-DK')
+          };
+          saveState();
+          renderAllHighscores();
+          showToast(`🏆 Ny Bob's 27 highscore: ${bobs.score} pt (${playerName})!`);
+        } else {
+          showToast(`Bob's 27 slut: ${bobs.score} pt (${playerName})`);
+        }
+      }
+    }
+
+    function resetBobs() {
+      bobs = { score: 27, double: 1 };
+      document.getElementById('bobs-score').textContent = 27;
+      document.getElementById('bobs-double').textContent = 'D1';
+    }
+
+    // --- DOUBLE LOCK (D1-D20) ---
+    let dlock = {
+      current: 1,
+      locked: null,
+      visits: 0,
+      finished: false,
+      lastMessage: 'Ram 1 for at gå videre, eller 2–3 for at låse D1.',
+      history: []
+    };
+
+    function renderDoubleLockUI() {
+      const currentEl = document.getElementById('dlock-current');
+      const lockedEl = document.getElementById('dlock-locked');
+      const visitsEl = document.getElementById('dlock-visits');
+      const statusEl = document.getElementById('dlock-status');
+      const bestEl = document.getElementById('dlock-best');
+      const boardEl = document.getElementById('dlock-board');
+
+      if (currentEl) currentEl.textContent = dlock.finished ? 'FÆRDIG! 🏆' : `D${dlock.current}`;
+      if (lockedEl) lockedEl.textContent = dlock.locked ? `🔒 D${dlock.locked}` : 'Ingen (D1)';
+      if (visitsEl) visitsEl.innerHTML = `${dlock.visits} <span class="text-xs text-zinc-400 font-semibold">(${dlock.visits * 3} pile)</span>`;
+      if (statusEl) statusEl.textContent = dlock.lastMessage;
+      renderAllHighscores();
+
+      if (boardEl) {
+        let html = '';
+        for (let i = 1; i <= 20; i++) {
+          const isCurrent = !dlock.finished && dlock.current === i;
+          const isLocked = dlock.locked === i;
+          const isDone = dlock.finished || i < dlock.current;
+          let cls = 'bg-zinc-900 border border-zinc-800 text-zinc-500';
+          if (isCurrent) {
+            cls = 'bg-dart-green text-white border-2 border-dart-greenLight shadow-lg shadow-dart-green/30';
+          } else if (isLocked) {
+            cls = 'bg-amber-500/20 border-2 border-amber-400 text-amber-300';
+          } else if (isDone) {
+            cls = 'bg-dart-green/20 border border-dart-green/40 text-dart-greenLight';
+          }
+          html += `<div class="py-2 px-1 rounded-xl ${cls} transition-all">${isLocked ? '🔒 ' : ''}D${i}</div>`;
+        }
+        boardEl.innerHTML = html;
+      }
+    }
+
+    function hitDoubleLock(hits) {
+      if (dlock.finished) return showToast('Double Lock er gennemført! Nulstil for en ny runde.');
+
+      dlock.history.push({
+        current: dlock.current,
+        locked: dlock.locked,
+        visits: dlock.visits,
+        finished: dlock.finished,
+        lastMessage: dlock.lastMessage
+      });
+
+      dlock.visits += 1;
+
+      if (hits === 0) {
+        const targetBack = dlock.locked !== null ? dlock.locked : 1;
+        dlock.current = targetBack;
+        dlock.lastMessage = dlock.locked !== null
+          ? `Ingen træffer! Retur til låst double 🔒 D${targetBack}.`
+          : 'Ingen træffer! Retur til D1.';
+        showToast(dlock.lastMessage);
+      } else if (hits === 1) {
+        if (dlock.current >= 20) {
+          completeDoubleLock();
+        } else {
+          const prev = dlock.current;
+          dlock.current += 1;
+          dlock.lastMessage = `1 træffer på D${prev} — videre til D${dlock.current}.`;
+        }
+      } else {
+        // 2 eller 3 træffere låser den aktuelle double og går videre
+        const lockedNow = dlock.current;
+        dlock.locked = lockedNow;
+        if (dlock.current >= 20) {
+          completeDoubleLock();
+        } else {
+          dlock.current += 1;
+          dlock.lastMessage = `🔒 ${hits} træffere! D${lockedNow} er nu låst — videre til D${dlock.current}.`;
+          showToast(`🔒 D${lockedNow} låst!`);
+        }
+      }
+
+      renderDoubleLockUI();
+    }
+
+    function completeDoubleLock() {
+      dlock.finished = true;
+      const m = getMember(document.getElementById('dlock-player')?.value);
+      const playerName = m ? m.name : 'Spiller';
+      dlock.lastMessage = `🏆 ${playerName} gennemførte Double Lock på ${dlock.visits} runder (${dlock.visits * 3} pile)!`;
+
+      if (!state.dlockHistory) state.dlockHistory = [];
+      state.dlockHistory.unshift({
+        date: new Date().toLocaleDateString('da-DK'),
+        player: playerName,
+        visits: dlock.visits,
+        darts: dlock.visits * 3
+      });
+      if (!state.dlockBest || dlock.visits < state.dlockBest) {
+        state.dlockBest = dlock.visits;
+      }
+      if (!state.highscores) state.highscores = {};
+      if (!state.highscores.dlock || dlock.visits < state.highscores.dlock.visits) {
+        state.highscores.dlock = {
+          player: playerName,
+          visits: dlock.visits,
+          darts: dlock.visits * 3,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+      }
+      saveState();
+      renderDoubleLockHistory();
+      renderAllHighscores();
+      showToast(`🏆 Double Lock gennemført på ${dlock.visits} runder!`);
+    }
+
+    function undoDoubleLock() {
+      const prev = dlock.history.pop();
+      if (!prev) return showToast('Intet at fortryde');
+      dlock.current = prev.current;
+      dlock.locked = prev.locked;
+      dlock.visits = prev.visits;
+      dlock.finished = prev.finished;
+      dlock.lastMessage = prev.lastMessage;
+      renderDoubleLockUI();
+    }
+
+    function resetDoubleLock() {
+      dlock = {
+        current: 1,
+        locked: null,
+        visits: 0,
+        finished: false,
+        lastMessage: 'Ram 1 for at gå videre, eller 2–3 for at låse D1.',
+        history: []
+      };
+      renderDoubleLockUI();
+    }
+
+    function renderDoubleLockHistory() {
+      const el = document.getElementById('dlock-history');
+      if (!el) return;
+      const list = state.dlockHistory || [];
+      el.innerHTML = list.length
+        ? list.slice(0, 10).map(r => `
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-white truncate">${escapeHtml(r.player)}</span>
+              <span class="shrink-0 font-black text-dart-greenLight">${r.visits} runder (${r.darts} pile) <span class="text-zinc-400 font-normal">• ${escapeHtml(r.date)}</span></span>
+            </div>
+          `).join('')
+        : '<div class="text-zinc-500 italic">Ingen gennemførte Double Lock-runder endnu.</div>';
+    }
+
+    // --- 501 LIVE, CUP & LIGA ---
+    let m501 = {
+      mode: 'single',
+      turn: 'a',
+      a: { score: 501, darts: 0, scored: 0, dblAttempts: 0, dblHits: 0, thrower: 0 },
+      b: { score: 501, darts: 0, scored: 0, dblAttempts: 0, dblHits: 0, thrower: 0 },
+      history: []
+    };
+
+    function set501Mode(mode) {
+      m501.mode = mode;
+      const a2 = document.getElementById('m501-a2');
+      const b2 = document.getElementById('m501-b2');
+      const btnS = document.getElementById('btn-501-single');
+      const btnD = document.getElementById('btn-501-double');
+      if (mode === 'double') {
+        if (a2) a2.classList.remove('hidden');
+        if (b2) b2.classList.remove('hidden');
+        if (btnD) btnD.className = 'px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all';
+        if (btnS) btnS.className = 'px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all';
+      } else {
+        if (a2) a2.classList.add('hidden');
+        if (b2) b2.classList.add('hidden');
+        if (btnS) btnS.className = 'px-3 py-1.5 rounded-lg text-xs font-black bg-dart-green text-white transition-all';
+        if (btnD) btnD.className = 'px-3 py-1.5 rounded-lg text-xs font-black text-zinc-300 hover:bg-zinc-800 transition-all';
+      }
+      render501UI();
+    }
+
+    function getTeamLabel(team) {
+      const m1 = getMember(document.getElementById(`m501-${team}1`)?.value);
+      const m2 = getMember(document.getElementById(`m501-${team}2`)?.value);
+      if (m501.mode === 'double') return `${m1 ? m1.name : 'Spiller 1'} & ${m2 ? m2.name : 'Spiller 2'}`;
+      return m1 ? m1.name : `Hold ${team.toUpperCase()}`;
+    }
+
+    function getActive501Thrower(team) {
+      const m1 = getMember(document.getElementById(`m501-${team}1`)?.value);
+      if (m501.mode !== 'double') return m1 ? m1.name : `Hold ${team.toUpperCase()}`;
+      const m2 = getMember(document.getElementById(`m501-${team}2`)?.value);
+      const idx = (m501[team].thrower || 0) % 2;
+      return idx === 0 ? (m1 ? m1.name : 'Spiller 1') : (m2 ? m2.name : 'Spiller 2');
+    }
+
+    function render501Names() {
+      ['a', 'b'].forEach(t => {
+        const el = document.getElementById(`m501-name-${t}`);
+        const metaEl = document.getElementById(`m501-meta-${t}`);
+        if (el) el.textContent = getTeamLabel(t);
+        if (metaEl) {
+          const players = m501.mode === 'double'
+            ? [
+                getMember(document.getElementById(`m501-${t}1`)?.value),
+                getMember(document.getElementById(`m501-${t}2`)?.value)
+              ].filter(Boolean)
+            : [getMember(document.getElementById(`m501-${t}1`)?.value)].filter(Boolean);
+
+          let parts = [];
+          if (m501.mode === 'double' && m501.turn === t) {
+            parts.push(`<span class="px-2 py-0.5 rounded-lg bg-dart-green/20 border border-dart-green/40 text-dart-greenLight font-black">🎯 Kaster nu: ${escapeHtml(getActive501Thrower(t))}</span>`);
+          }
+          players.forEach(m => {
+            if (m501.mode === 'single' && m.nickname) {
+              parts.push(`<span class="text-amber-400 font-bold">"${escapeHtml(m.nickname)}"</span>`);
+            }
+            if (m.walkonUrl) {
+              const label = m501.mode === 'double'
+                ? `${m.name.split(' ')[0]}: ${m.walkon || 'Walk-on'}`
+                : (m.walkon || 'Walk-on');
+              parts.push(`<button type="button" onclick="playMemberWalkon(${m.id})" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 font-bold">▶ ${escapeHtml(label)}</button>`);
+            } else if (m.walkon) {
+              parts.push(`<span class="text-zinc-400">🎵 ${escapeHtml(m.walkon)}</span>`);
+            }
+          });
+          metaEl.innerHTML = parts.join('');
+        }
+      });
+    }
+
+    function render501UI() {
+      render501Names();
+      ['a', 'b'].forEach(t => {
+        const d = m501[t];
+        const scoreEl = document.getElementById(`m501-score-${t}`);
+        const dartsEl = document.getElementById(`m501-darts-${t}`);
+        const avgEl = document.getElementById(`m501-avg-${t}`);
+        const coPctEl = document.getElementById(`m501-co-pct-${t}`);
+        const coStatEl = document.getElementById(`m501-co-stat-${t}`);
+        if (scoreEl) scoreEl.textContent = d.score;
+        if (dartsEl) dartsEl.textContent = d.darts;
+        if (avgEl) avgEl.textContent = d.darts > 0 ? ((d.scored / d.darts) * 3).toFixed(2) : '0.00';
+        const attempts = d.dblAttempts || 0;
+        const hits = d.dblHits || 0;
+        const pct = attempts > 0 ? Math.round((hits / attempts) * 100) : 0;
+        if (coPctEl) coPctEl.textContent = `${pct}%`;
+        if (coStatEl) coStatEl.textContent = `${hits}/${attempts}`;
+      });
+      const cardA = document.getElementById('m501-card-a');
+      const cardB = document.getElementById('m501-card-b');
+      if (cardA) {
+        cardA.className = m501.turn === 'a'
+          ? 'bg-zinc-950 border-2 border-dart-greenLight rounded-2xl p-6 text-center space-y-2 transition-all'
+          : 'bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all';
+      }
+      if (cardB) {
+        cardB.className = m501.turn === 'b'
+          ? 'bg-zinc-950 border-2 border-amber-400 rounded-2xl p-6 text-center space-y-2 transition-all'
+          : 'bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-2 transition-all';
+      }
+      const histEl = document.getElementById('m501-history');
+      if (histEl) {
+        histEl.textContent = m501.history.length
+          ? m501.history.slice(-6).map(h => h.type === 'missedDbl'
+              ? `${h.team.toUpperCase()}: +${h.val} brændt dbl`
+              : `${h.team.toUpperCase()}: ${h.bust ? 'BUST' : h.val}`).join('  •  ')
+          : 'Ingen kast endnu.';
+      }
+    }
+
+    function quick501(val) {
+      const input = document.getElementById('m501-input');
+      if (!input) return;
+      input.value = String(val);
+      submit501();
+    }
+
+    function addMissedDoubles501(count) {
+      const team = m501.turn;
+      const tData = m501[team];
+      const n = Math.max(1, Number(count) || 1);
+      m501.history.push({
+        type: 'missedDbl',
+        team,
+        val: n,
+        prevScore: tData.score,
+        prevDarts: tData.darts,
+        prevScored: tData.scored,
+        prevDblAttempts: tData.dblAttempts || 0,
+        prevDblHits: tData.dblHits || 0,
+        prevThrower: tData.thrower || 0
+      });
+      tData.dblAttempts = (tData.dblAttempts || 0) + n;
+      render501UI();
+      showToast(`+${n} brændt${n > 1 ? 'e' : ''} double-forsøg registreret for ${getTeamLabel(team)}`);
+    }
+
+    function checkout501(dartsUsed) {
+      const team = m501.turn;
+      const tData = m501[team];
+      if (tData.score === 0) return showToast('Sættet er allerede vundet — tryk Ny kamp');
+      if (tData.score > 170) return showToast(`Kan ikke lukke ${tData.score} (maks. 170)`);
+
+      const missedInput = document.getElementById('m501-missed-doubles');
+      const missed = missedInput ? Math.max(0, Number(missedInput.value) || 0) : Math.max(0, dartsUsed - 1);
+
+      const val = tData.score;
+      m501.history.push({
+        team,
+        val,
+        bust: false,
+        prevScore: tData.score,
+        prevDarts: tData.darts,
+        prevScored: tData.scored,
+        prevDblAttempts: tData.dblAttempts || 0,
+        prevDblHits: tData.dblHits || 0,
+        prevThrower: tData.thrower || 0
+      });
+      tData.darts += dartsUsed;
+      tData.scored += val;
+      tData.score = 0;
+      tData.dblHits = (tData.dblHits || 0) + 1;
+      tData.dblAttempts = (tData.dblAttempts || 0) + missed + 1;
+      tData.thrower = (tData.thrower || 0) + 1;
+      if (missedInput) missedInput.value = '';
+
+      record501Win(team, tData.darts);
+      render501UI();
+    }
+
+    function submit501() {
+      const input = document.getElementById('m501-input');
+      const missedInput = document.getElementById('m501-missed-doubles');
+      if (!input) return;
+      const raw = input.value.trim();
+      const val = Number(raw);
+      if (raw === '' || isNaN(val) || val < 0 || val > 180) return showToast('Indtast score mellem 0 og 180');
+      const missed = missedInput ? Math.max(0, Number(missedInput.value) || 0) : 0;
+      const team = m501.turn;
+      const tData = m501[team];
+      const next = tData.score - val;
+      const bust = next < 0 || next === 1;
+
+      m501.history.push({
+        team,
+        val,
+        bust,
+        prevScore: tData.score,
+        prevDarts: tData.darts,
+        prevScored: tData.scored,
+        prevDblAttempts: tData.dblAttempts || 0,
+        prevDblHits: tData.dblHits || 0,
+        prevThrower: tData.thrower || 0
+      });
+      tData.darts += 3;
+      tData.dblAttempts = (tData.dblAttempts || 0) + missed;
+      tData.thrower = (tData.thrower || 0) + 1;
+      if (val === 180 && !bust) trigger180Fireworks();
+
+      if (!bust) {
+        tData.score = next;
+        tData.scored += val;
+      } else {
+        showToast('BUST! Ingen point tæller.');
+      }
+
+      input.value = '';
+      if (missedInput) missedInput.value = '';
+      if (tData.score === 0) {
+        tData.dblHits = (tData.dblHits || 0) + 1;
+        tData.dblAttempts = (tData.dblAttempts || 0) + 1;
+        record501Win(team, tData.darts);
+      } else {
+        m501.turn = team === 'a' ? 'b' : 'a';
+      }
+      render501UI();
+    }
+
+    function record501Win(team, darts) {
+      const winnerTeam = team;
+      const loserTeam = team === 'a' ? 'b' : 'a';
+      const winnerLabel = getTeamLabel(winnerTeam);
+      const loserLabel = getTeamLabel(loserTeam);
+      const wData = m501[winnerTeam];
+      const lData = m501[loserTeam];
+      const winAvg = darts > 0 ? Number(((wData.scored / darts) * 3).toFixed(2)) : 0;
+      const loseAvg = lData.darts > 0 ? Number(((lData.scored / lData.darts) * 3).toFixed(2)) : 0;
+      const wPct = (wData.dblAttempts || 0) > 0 ? Math.round(((wData.dblHits || 0) / wData.dblAttempts) * 100) : 0;
+      const lPct = (lData.dblAttempts || 0) > 0 ? Math.round(((lData.dblHits || 0) / lData.dblAttempts) * 100) : 0;
+
+      if (!state.league) state.league = {};
+      if (!state.cupHistory) state.cupHistory = [];
+      if (!state.highscores) state.highscores = {};
+
+      state.league[winnerLabel] = (state.league[winnerLabel] || 0) + 1;
+      state.cupHistory.unshift({
+        id: String(Date.now()),
+        date: new Date().toLocaleDateString('da-DK'),
+        mode: m501.mode === 'double' ? 'Double' : 'Single',
+        winner: winnerLabel,
+        loser: loserLabel,
+        winnerDarts: darts,
+        winnerAvg: winAvg.toFixed(2),
+        winnerCheckoutPct: wPct,
+        loserRemaining: lData.score,
+        loserDarts: lData.darts,
+        loserAvg: loseAvg.toFixed(2),
+        loserCheckoutPct: lPct
+      });
+
+      if (!state.highscores.m501Darts || darts < state.highscores.m501Darts.darts) {
+        state.highscores.m501Darts = {
+          player: winnerLabel,
+          darts,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+      }
+      if (!state.highscores.m501Avg || winAvg > Number(state.highscores.m501Avg.avg)) {
+        state.highscores.m501Avg = {
+          player: winnerLabel,
+          avg: winAvg,
+          date: new Date().toLocaleDateString('da-DK')
+        };
+      }
+
+      saveState();
+      renderLeagueAndCup();
+      renderAllHighscores();
+      if (darts >= 12 && darts <= 15) triggerFastLegFlash(darts);
+      showToast(`🏆 Kamp gemt: ${winnerLabel} slog ${loserLabel} (${darts} dart)!`);
+    }
+
+    function undo501() {
+      const last = m501.history.pop();
+      if (!last) return;
+      m501[last.team].score = last.prevScore;
+      m501[last.team].darts = last.prevDarts;
+      m501[last.team].scored = last.prevScored;
+      m501[last.team].dblAttempts = last.prevDblAttempts || 0;
+      m501[last.team].dblHits = last.prevDblHits || 0;
+      m501[last.team].thrower = last.prevThrower || 0;
+      m501.turn = last.team;
+      render501UI();
+    }
+
+    function reset501() {
+      m501.turn = 'a';
+      m501.a = { score: 501, darts: 0, scored: 0, dblAttempts: 0, dblHits: 0, thrower: 0 };
+      m501.b = { score: 501, darts: 0, scored: 0, dblAttempts: 0, dblHits: 0, thrower: 0 };
+      m501.history = [];
+      const missedInput = document.getElementById('m501-missed-doubles');
+      if (missedInput) missedInput.value = '';
+      render501UI();
+    }
+
+    function renderLeagueAndCup() {
+      const leagueEl = document.getElementById('league-table');
+      const histEl = document.getElementById('cup-history');
+      const m501SavedEl = document.getElementById('m501-saved-matches');
+
+      if (leagueEl) {
+        const entries = Object.entries(state.league || {}).sort((a, b) => b[1] - a[1]);
+        leagueEl.innerHTML = entries.length
+          ? entries.map(([name, wins], idx) => `
+              <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
+                <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(name)}</span>
+                <span class="font-black text-dart-greenLight">${wins} sejre</span>
+              </div>
+            `).join('')
+          : '<div class="text-zinc-500 italic">Ingen liga-sejre registreret endnu.</div>';
+      }
+
+      const hist = state.cupHistory || [];
+      const renderMatchCards = (limit) => hist.length
+        ? hist.slice(0, limit).map(h => {
+            const hasDetails = h.winnerDarts !== undefined;
+            const detailsHtml = hasDetails
+              ? `<div class="text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                   <span>Vinder: <b class="text-dart-greenLight">${h.winnerDarts} dart</b> • Snit <b class="text-white">${escapeHtml(h.winnerAvg)}</b> • Lukke-% <b class="text-amber-300">${h.winnerCheckoutPct ?? 0}%</b></span>
+                   <span class="text-zinc-600">|</span>
+                   <span>Rest (${escapeHtml(h.loser)}): <b class="text-zinc-200">${h.loserRemaining ?? '-'}</b> • Snit <b class="text-white">${escapeHtml(h.loserAvg || '0.00')}</b></span>
+                 </div>`
+              : '';
+            return `
+              <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="truncate"><b class="text-dart-greenLight">${escapeHtml(h.winner)}</b> slog <span class="text-zinc-200">${escapeHtml(h.loser)}</span></span>
+                  <span class="text-[10px] text-zinc-400 shrink-0">${escapeHtml(h.mode)} • ${escapeHtml(h.date)}</span>
+                </div>
+                ${detailsHtml}
+              </div>
+            `;
+          }).join('')
+        : '<div class="text-zinc-500 italic">Ingen afsluttede kampe endnu.</div>';
+
+      if (histEl) histEl.innerHTML = renderMatchCards(12);
+      if (m501SavedEl) m501SavedEl.innerHTML = renderMatchCards(20);
+    }
+
+    function clearCupHistory() {
+      state.cupHistory = [];
+      saveState();
+      renderLeagueAndCup();
+      renderStatsCenter();
+      showToast('Gemte 501-kampe ryddet');
+    }
+
+    function clearLeague() {
+      state.league = {};
+      state.cupHistory = [];
+      saveState();
+      renderLeagueAndCup();
+      renderStatsCenter();
+      showToast('Liga & kamphistorik nulstillet');
+    }
+
+    // --- STATISTIKCENTER ---
+    function renderStatsCenter() {
+      const allMatches = state.cupHistory || [];
+      const modeFilter = document.getElementById('stats-mode-filter')?.value || 'all';
+      const playerFilterEl = document.getElementById('stats-player-filter');
+      const selectedPlayer = playerFilterEl?.value || 'all';
+
+      // Opdater spiller-filter med alle navne fra spillede kampe
+      if (playerFilterEl) {
+        const namesSet = new Set();
+        allMatches.forEach(m => {
+          if (m.winner) namesSet.add(m.winner);
+          if (m.loser) namesSet.add(m.loser);
+        });
+        const sortedNames = Array.from(namesSet).sort((a, b) => a.localeCompare(b, 'da'));
+        const prev = playerFilterEl.value;
+        playerFilterEl.innerHTML = `<option value="all">Alle spillere / hold</option>` +
+          sortedNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prev && (prev === 'all' || namesSet.has(prev))) {
+          playerFilterEl.value = prev;
+        }
+      }
+
+      const activePlayer = playerFilterEl?.value || 'all';
+      const filtered = allMatches.filter(m => {
+        if (modeFilter !== 'all' && m.mode !== modeFilter) return false;
+        if (activePlayer !== 'all' && m.winner !== activePlayer && m.loser !== activePlayer) return false;
+        return true;
+      });
+
+      // Nøgletal
+      const totalMatchesEl = document.getElementById('stats-total-matches');
+      const avgOverallEl = document.getElementById('stats-avg-overall');
+      const bestLegEl = document.getElementById('stats-best-leg');
+      const avgCheckoutEl = document.getElementById('stats-avg-checkout');
+
+      if (totalMatchesEl) totalMatchesEl.textContent = filtered.length;
+
+      let avgSum = 0;
+      let avgCount = 0;
+      let bestLeg = null;
+      let coSum = 0;
+      let coCount = 0;
+
+      filtered.forEach(m => {
+        if (m.winnerAvg !== undefined) {
+          avgSum += Number(m.winnerAvg) || 0;
+          avgCount++;
+        }
+        if (m.loserAvg !== undefined) {
+          avgSum += Number(m.loserAvg) || 0;
+          avgCount++;
+        }
+        if (m.winnerDarts !== undefined && (bestLeg === null || m.winnerDarts < bestLeg)) {
+          bestLeg = m.winnerDarts;
+        }
+        if (m.winnerCheckoutPct !== undefined) {
+          coSum += Number(m.winnerCheckoutPct) || 0;
+          coCount++;
+        }
+      });
+
+      if (avgOverallEl) avgOverallEl.textContent = avgCount ? (avgSum / avgCount).toFixed(2) : '0.00';
+      if (bestLegEl) bestLegEl.textContent = bestLeg !== null ? `${bestLeg}` : '-';
+      if (avgCheckoutEl) avgCheckoutEl.textContent = coCount ? `${Math.round(coSum / coCount)}%` : '0%';
+
+      // Saml spillerstatistik
+      const map = {};
+      function ensurePlayer(name) {
+        if (!map[name]) {
+          map[name] = {
+            name,
+            matches: 0,
+            wins: 0,
+            losses: 0,
+            avgSum: 0,
+            avgCount: 0,
+            bestAvg: 0,
+            bestLeg: null,
+            coSum: 0,
+            coCount: 0
+          };
+        }
+        return map[name];
+      }
+
+      filtered.forEach(m => {
+        if (m.winner) {
+          const w = ensurePlayer(m.winner);
+          w.matches++;
+          w.wins++;
+          if (m.winnerAvg !== undefined) {
+            const av = Number(m.winnerAvg) || 0;
+            w.avgSum += av;
+            w.avgCount++;
+            if (av > w.bestAvg) w.bestAvg = av;
+          }
+          if (m.winnerDarts !== undefined && (w.bestLeg === null || m.winnerDarts < w.bestLeg)) {
+            w.bestLeg = m.winnerDarts;
+          }
+          if (m.winnerCheckoutPct !== undefined) {
+            w.coSum += Number(m.winnerCheckoutPct) || 0;
+            w.coCount++;
+          }
+        }
+        if (m.loser) {
+          const l = ensurePlayer(m.loser);
+          l.matches++;
+          l.losses++;
+          if (m.loserAvg !== undefined) {
+            const av = Number(m.loserAvg) || 0;
+            l.avgSum += av;
+            l.avgCount++;
+            if (av > l.bestAvg) l.bestAvg = av;
+          }
+          if (m.loserCheckoutPct !== undefined) {
+            l.coSum += Number(m.loserCheckoutPct) || 0;
+            l.coCount++;
+          }
+        }
+      });
+
+      const players = Object.values(map).sort((a, b) => {
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        const avgA = a.avgCount ? a.avgSum / a.avgCount : 0;
+        const avgB = b.avgCount ? b.avgSum / b.avgCount : 0;
+        return avgB - avgA;
+      });
+
+      const countEl = document.getElementById('stats-players-count');
+      if (countEl) countEl.textContent = `${players.length} spillere / hold`;
+
+      const tableEl = document.getElementById('stats-player-table');
+      if (tableEl) {
+        tableEl.innerHTML = players.length
+          ? players.map((p, idx) => {
+              const winPct = p.matches ? Math.round((p.wins / p.matches) * 100) : 0;
+              const avg = p.avgCount ? (p.avgSum / p.avgCount).toFixed(2) : '0.00';
+              const bestAvg = p.bestAvg ? p.bestAvg.toFixed(2) : '0.00';
+              const bestLegText = p.bestLeg !== null ? `${p.bestLeg} dart` : '-';
+              const coPct = p.coCount ? `${Math.round(p.coSum / p.coCount)}%` : '0%';
+              return `
+                <tr class="hover:bg-zinc-900/70 transition-colors">
+                  <td class="py-2.5 pr-3 font-black text-zinc-400">${idx + 1}</td>
+                  <td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">${escapeHtml(p.name)}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-zinc-200">${p.matches}</td>
+                  <td class="py-2.5 px-2 text-center font-black text-dart-greenLight">${p.wins}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-red-400">${p.losses}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-amber-300">${winPct}%</td>
+                  <td class="py-2.5 px-2 text-center font-black text-white">${avg}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-zinc-200">${bestAvg}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-dart-greenLight">${bestLegText}</td>
+                  <td class="py-2.5 pl-2 text-center font-bold text-amber-300">${coPct}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="10" class="py-6 text-center text-zinc-500 italic">Ingen spillede kampe matcher dit filter endnu.</td></tr>`;
+      }
+
+      const listEl = document.getElementById('stats-matches-list');
+      if (listEl) {
+        listEl.innerHTML = filtered.length
+          ? filtered.map(h => {
+              const hasDetails = h.winnerDarts !== undefined;
+              const detailsHtml = hasDetails
+                ? `<div class="text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                     <span>Vinder: <b class="text-dart-greenLight">${h.winnerDarts} dart</b> • Snit <b class="text-white">${escapeHtml(h.winnerAvg)}</b> • Lukke-% <b class="text-amber-300">${h.winnerCheckoutPct ?? 0}%</b></span>
+                     <span class="text-zinc-600">|</span>
+                     <span>Rest (${escapeHtml(h.loser)}): <b class="text-zinc-200">${h.loserRemaining ?? '-'}</b> • Snit <b class="text-white">${escapeHtml(h.loserAvg || '0.00')}</b></span>
+                   </div>`
+                : '';
+              return `
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate"><b class="text-dart-greenLight">${escapeHtml(h.winner)}</b> slog <span class="text-zinc-200">${escapeHtml(h.loser)}</span></span>
+                    <span class="text-[10px] text-zinc-400 shrink-0">${escapeHtml(h.mode)} • ${escapeHtml(h.date)}</span>
+                  </div>
+                  ${detailsHtml}
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-zinc-500 italic">Ingen spillede kampe fundet for det valgte filter.</div>';
+      }
+    }
+
+    // --- 180 FYRVÆRKERI & 12-15 DART BLINKE EFFEKT ---
+    function trigger180Fireworks() {
+      const canvas = document.getElementById('fireworks-canvas');
+      const banner = document.getElementById('banner-180');
+      if (!canvas || !banner) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+      banner.classList.remove('hidden');
+      setTimeout(() => {
+        canvas.classList.add('hidden');
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    function triggerFastLegFlash(darts) {
+      const overlay = document.getElementById('flash-12-15');
+      const title = document.getElementById('flash-12-15-title');
+      if (!overlay || !title) return;
+      title.textContent = `${darts} DART!`;
+      overlay.classList.remove('hidden');
+      setTimeout(() => overlay.classList.add('hidden'), 1800);
+    }
+
+    function resetLocalData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      currentUserId = null;
+      populatePlayerSelects();
+      renderOverview();
+      renderCalendar();
+      showTab('overview');
+      showToast('Lokale data er nulstillet');
+    }
+
+    function initApp() {
+      renderClubLogos();
+      populatePlayerSelects();
+      renderOverview();
+      renderCalendar();
+      renderAllHighscores();
+
+      const enterMap = [
+        ['m501-input', submit501],
+        ['g131-input', submit131],
+        ['g121-input', submit121],
+        ['portal-password', loginMember]
+      ];
+      enterMap.forEach(([id, fn]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              fn();
+            }
+          });
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        const trainingTab = document.getElementById('tab-training');
+        if (!trainingTab || trainingTab.classList.contains('hidden')) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        const bobsPanel = document.getElementById('tc-panel-bobs');
+        const dlockPanel = document.getElementById('tc-panel-dlock');
+        if (bobsPanel && !bobsPanel.classList.contains('hidden')) {
+          if (['0', '1', '2', '3'].includes(e.key)) { e.preventDefault(); hitBobs(Number(e.key)); }
+          else if (e.key === 'Enter') { e.preventDefault(); hitBobs(0); }
+        } else if (dlockPanel && !dlockPanel.classList.contains('hidden')) {
+          if (['0', '1', '2', '3'].includes(e.key)) { e.preventDefault(); hitDoubleLock(Number(e.key)); }
+          else if (e.key === 'Enter') { e.preventDefault(); hitDoubleLock(0); }
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

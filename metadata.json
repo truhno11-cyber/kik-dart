@@ -1,0 +1,6 @@
+{
+  "name": "Kokkedal Dart",
+  "description": "Kokkedal Dartklub — Klubportal med 501 Live, Træningscenter, Kalender, Cup & Liga og Statistikcenter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
